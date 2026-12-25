@@ -1,0 +1,16 @@
+{
+  "prefix": ".",
+  "owner_id": 0,
+  "language": "fa",
+  "timezone": "Asia/Tehran",
+  "log_level": "INFO",
+  "spluspy": {
+    "enabled": false,
+    "session_name": "nexora_ultra_session"
+  },
+  "features": {
+    "games": true,
+    "calculator": true,
+    "audio": false
+  }
+}
