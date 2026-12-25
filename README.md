@@ -1,0 +1,45 @@
+# NEXORA ULTRA SELF
+
+سلف‌بات مستقل و ماژولار برای Soroush Plus؛ این پروژه جدا از NEXORA SELF قبلی است و هیچ فایلی از آن را تغییر نمی‌دهد.
+
+## وضعیت
+این commit اسکلت اجرایی و امن پروژه را اضافه می‌کند: تنظیمات، رجیستری فرمان‌ها، ابزارهای پایه، بازی‌های دوستانه، تست‌ها و اسکریپت‌های نصب/به‌روزرسانی. اتصال واقعی به حساب Soroush Plus در لایه adapter انجام می‌شود؛ تا زمانی که API دقیق نسخه نصب‌شده SplusPy بررسی نشده، ورود یا ارسال پیام را حدس نمی‌زنیم.
+
+## نصب در Termux
+```bash
+pkg update -y && pkg install -y python git
+git clone https://github.com/a55232138-tech/-NEXORA-ULTRA-SELF.git
+cd -- -NEXORA-ULTRA-SELF
+bash install.sh
+```
+
+## اجرا
+```bash
+cp config.example.json config.json
+nano config.json
+python main.py --check
+python main.py
+```
+
+## فرمان‌های فعلی هسته
+- `.help` راهنما
+- `.ping` بررسی پاسخ‌گویی
+- `.status` وضعیت برنامه
+- `.calc 12*8` محاسبه امن عبارت ریاضی
+- `.games` فهرست بازی‌ها
+- `.guess start` شروع حدس عدد
+- `.guess 42` حدس عدد
+- `.rps rock|paper|scissors` سنگ‌کاغذقیچی
+
+## امنیت
+- توکن و اطلاعات نشست را در GitHub قرار ندهید.
+- فایل `config.json` و نشست‌ها در `.gitignore` هستند.
+- فرمان‌های گروهی/انبوه، ارسال ناخواسته و اقدامات مخرب در این نسخه پیاده‌سازی نشده‌اند.
+- قابلیت‌های صوتی به‌صورت اختیاری و بدون ارسال داده به سرویس بیرونی فعال می‌شوند؛ اتصال TTS/STT در مرحله بعدی تکمیل می‌شود.
+
+## به‌روزرسانی
+```bash
+bash update.sh
+```
+
+نسخه: 0.1.0-dev
