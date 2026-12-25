@@ -25,8 +25,6 @@ def make_registry():
                               lambda a, _c: guess.start() if a.lower() == "start" else guess.guess(a)))
     registry.register(Command("rps", ".rps rock|paper|scissors", "سنگ‌کاغذقیچی",
                               lambda a, _c: play_rps(a)))
-    registry.register(Command("help", ".help", "راهنمای کامل",
-                              lambda _a, ctx: ctx["registry"].help_text()))
     return registry
 
 def main():
