@@ -1,14 +1,18 @@
 """SplusPy adapter. Account commands are restricted to the owner's outgoing messages."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime
+from pathlib import Path
 from typing import Callable
 
 from nexora.repeating import RepeatManager
 from nexora.games import GroupPartyGames
 from nexora.scheduling import ScheduledMessageManager
 from nexora.polls import GroupPollManager
+
+MEDIA_DIR = Path('runtime_media')
 
 
 async def _account_command(client, message, raw: str):
@@ -58,6 +62,7 @@ def _panel(registry) -> str:
         "│ .profile نام|بیو  ویرایش پروفایل\n"
         "│ .archive شناسه  بایگانی گفتگو\n"
         "│ .unarchive شناسه  بازگردانی گفتگو\n"
+        "│ .tts متن  تبدیل متن به ویس فارسی\n"
         "│ .react ❤️  واکنش به پیام فرمان\n"
         "│ .markread  علامت خواندن\n"
         "│ .pin  سنجاق پیام فرمان\n"
@@ -168,6 +173,23 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command == ".tts":
+                if not args:
+                    response = "روش: .tts متن فارسی"
+                else:
+                    target = MEDIA_DIR / f"tts_{getattr(message, 'id', 'latest')}.mp3"
+                    try:
+                        from nexora.audio_tools import text_to_speech
+                        await asyncio.to_thread(text_to_speech, args, target)
+                        await client.send_voice(message.chat_id, str(target))
+                        response = "🎙 پیام صوتی ساخته و ارسال شد."
+                    except (RuntimeError, ValueError, OSError) as exc:
+                        response = f"❌ تبدیل متن به گفتار انجام نشد: {exc}"
+                    finally:
+                        try:
+                            target.unlink(missing_ok=True)
+                        except OSError:
+                            logging.exception("Could not remove temporary TTS file")
             elif command == ".react":
                 if not args:
                     response = "روش: .react ❤️"
