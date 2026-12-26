@@ -5,6 +5,7 @@ import logging
 from typing import Callable
 
 from nexora.repeating import RepeatManager
+from nexora.games import GroupPartyGames
 
 
 async def _account_command(client, message, raw: str):
@@ -86,6 +87,25 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     client = SoroushClient(session_name)
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
+    party_games = GroupPartyGames()
+
+    @client.on_message(filters.group)
+    async def on_group_party_message(_client, message):
+        raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
+        command, _, args = raw.partition(" ")
+        if command.lower() != f"{prefix}party".lower():
+            return
+        sender = (getattr(message, "sender_id", None)
+                  or getattr(getattr(message, "from_user", None), "id", None)
+                  or getattr(message, "user_id", None))
+        if sender is None:
+            response = "❌ شناسه شرکت‌کننده از رویداد سروش دریافت نشد؛ بازی اجرا نشد."
+        else:
+            response = party_games.handle(message.chat_id, int(sender), args or "help")
+        try:
+            await message.reply(response)
+        except Exception:
+            logging.exception("Could not send group game response")
 
     @client.on_message(filters.me)
     async def on_own_message(_client, message):
