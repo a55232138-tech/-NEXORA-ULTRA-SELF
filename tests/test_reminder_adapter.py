@@ -25,7 +25,7 @@ def test_remind_command_binds_reminder_to_current_chat(monkeypatch):
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object(), left_chat_member=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     added = []
     class Store:
