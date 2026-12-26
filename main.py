@@ -4,7 +4,10 @@ from pathlib import Path
 from nexora.core import Command, build_registry
 from nexora.games import GuessGame, TicTacToe, play_rps
 from nexora.productivity import ProductivityStore, local_time
-from nexora.text_tools import (decorate, persian_digits, reverse_text, remove_diacritics,\n                               text_stats, url_encode, url_decode, base64_encode,\n                               base64_decode, sha256_text)
+from nexora.text_tools import (
+    decorate, persian_digits, reverse_text, remove_diacritics,
+    text_stats, url_encode, url_decode, base64_encode, base64_decode, sha256_text,
+)
 from nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text
 from nexora.audio_tools import text_to_speech, speech_to_text
 
