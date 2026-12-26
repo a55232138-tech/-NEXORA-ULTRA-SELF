@@ -59,5 +59,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         if response:
             await message.reply(response)
 
+    # SplusPy documents start() as the interactive auth/connect entry point.
+    # Register handlers first, then start the client before entering its loop.
     print("اتصال NEXORA به سروش‌پلاس در حال اجراست.")
+    client.start()
     client.run_until_disconnected()
