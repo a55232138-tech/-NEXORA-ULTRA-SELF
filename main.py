@@ -27,14 +27,14 @@ def make_registry():
     def notes(a):
         if not a:
             rows=store.list_notes()
-            return "📝 یادداشت‌ها:\\n"+("\\n".join(f"#{i} {b}" for i,b in rows) or "یادداشتی ثبت نشده.")
+            return "📝 یادداشت‌ها:\n"+("\n".join(f"#{i} {b}" for i,b in rows) or "یادداشتی ثبت نشده.")
         if a.startswith("del "):
             try: ok=store.delete_note(int(a[4:].strip()))
             except ValueError: return "روش: .note del شناسه"
             return "✅ یادداشت حذف شد." if ok else "❌ شناسه پیدا نشد."
         if a.startswith("find "):
             rows=store.search_notes(a[5:])
-            return "🔎 نتیجه جست‌وجو:\\n"+("\\n".join(f"#{i} {b}" for i,b in rows) or "نتیجه‌ای پیدا نشد.")
+            return "🔎 نتیجه جست‌وجو:\n"+("\n".join(f"#{i} {b}" for i,b in rows) or "نتیجه‌ای پیدا نشد.")
         return f"✅ یادداشت #{store.add_note(a)} ذخیره شد."
     registry.register(Command("note",".note متن | .note del شناسه | .note find عبارت","یادداشت، حذف و جست‌وجوی محلی",lambda a,_c:notes(a)))
     registry.register(Command("notes",".notes","فهرست یادداشت‌ها",lambda _a,_c:notes("")))
@@ -47,7 +47,7 @@ def make_registry():
             return "✅ یادآور انجام‌شده شد." if ok else "❌ شناسه پیدا نشد."
         if a=="list":
             rows=store.list_reminders()
-            return "⏰ یادآورها:\\n"+("\\n".join(f"#{i} {d} — {b}" for i,d,b,_ in rows) or "یادآور بازی وجود ندارد.")
+            return "⏰ یادآورها:\n"+("\n".join(f"#{i} {d} — {b}" for i,d,b,_ in rows) or "یادآور بازی وجود ندارد.")
         due,sep,body=a.partition(" ")
         if not sep: return "روش: .remind YYYY-MM-DDTHH:MM متن"
         try: return f"✅ یادآور #{store.add_reminder(due,body)} ذخیره شد."
@@ -58,7 +58,7 @@ def make_registry():
     def tasks(a):
         if not a or a=="list":
             rows=store.list_tasks()
-            return "📌 کارهای باز:\\n"+("\\n".join(f"#{i} {b}" for i,b,_ in rows) or "کاری باقی نمانده.")
+            return "📌 کارهای باز:\n"+("\n".join(f"#{i} {b}" for i,b,_ in rows) or "کاری باقی نمانده.")
         action,_,value=a.partition(" ")
         if action=="add" and value.strip():
             return f"✅ کار #{store.add_task(value)} ثبت شد."
@@ -72,7 +72,7 @@ def make_registry():
             return "✅ کار حذف شد." if ok else "❌ شناسه پیدا نشد."
         if action=="all":
             rows=store.list_tasks(include_done=True)
-            return "📋 همه کارها:\\n"+("\\n".join(f"#{i} [{'✓' if done else ' '}] {b}" for i,b,done in rows) or "کاری ثبت نشده.")
+            return "📋 همه کارها:\n"+("\n".join(f"#{i} [{'✓' if done else ' '}] {b}" for i,b,done in rows) or "کاری ثبت نشده.")
         return "روش: .task add متن | .task list | .task done شناسه | .task del شناسه | .task all"
     registry.register(Command("task",".task add متن | .task done شناسه | .task all","مدیریت فهرست کارها",lambda a,_c:tasks(a)))
     registry.register(Command("time",".time Asia/Tehran","ساعت منطقه زمانی",lambda a,_c:local_time(a or "Asia/Tehran")))
