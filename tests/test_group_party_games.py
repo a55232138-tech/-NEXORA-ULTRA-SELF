@@ -26,3 +26,15 @@ def test_party_game_only_creator_can_stop():
     games.handle(30, 5, "start word")
     assert "فقط سازنده" in games.handle(30, 6, "stop")
     assert "متوقف شد" in games.handle(30, 5, "stop")
+
+
+
+def test_party_leaderboard_persists_after_round_and_accepts_persian_digits():
+    games = GroupPartyGames()
+    games.handle(40, 10, "start math")
+    session = games.sessions[40]
+    answer = session["answers"][0]
+    persian_answer = answer.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+    result = games.handle(40, 10, "answer " + persian_answer)
+    assert "پاسخ درست بود" in result
+    assert "10: 1" in games.handle(40, 10, "top")
