@@ -13,6 +13,7 @@ from nexora.scheduling import ScheduledMessageManager
 from nexora.polls import GroupPollManager
 
 MEDIA_DIR = Path('runtime_media')
+MODEL_DIR = Path('models/vosk-fa')
 
 
 async def _account_command(client, message, raw: str):
@@ -62,6 +63,7 @@ def _panel(registry) -> str:
         "│ .profile نام|بیو  ویرایش پروفایل\n"
         "│ .archive شناسه  بایگانی گفتگو\n"
         "│ .unarchive شناسه  بازگردانی گفتگو\n"
+        "│ .stt  تبدیل گفتار از فایل WAV پاسخ‌داده‌شده\n"
         "│ .ocr [fas|eng]  استخراج متن از عکس پاسخ‌داده‌شده\n"
         "│ .qr متن  ساخت و ارسال QR\n"
         "│ .tts متن  تبدیل متن به ویس فارسی\n"
@@ -175,6 +177,26 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command == ".stt":
+                reply = await message.get_reply_message()
+                if reply is None:
+                    response = "برای تبدیل گفتار باید روی فایل WAV پاسخ بدهی: .stt"
+                elif not MODEL_DIR.is_dir():
+                    response = "❌ مدل فارسی Vosk پیدا نشد؛ پوشه مدل را در models/vosk-fa قرار بده."
+                else:
+                    target = MEDIA_DIR / f"stt_{getattr(message, 'id', 'latest')}.wav"
+                    try:
+                        await reply.download(file=str(target))
+                        from nexora.audio_tools import speech_to_text
+                        transcript = await asyncio.to_thread(speech_to_text, target, MODEL_DIR)
+                        response = "🗣 متن تشخیص‌داده‌شده:\\n" + (transcript[:3500] or "گفتاری شناسایی نشد.")
+                    except (RuntimeError, ValueError, OSError) as exc:
+                        response = f"❌ تبدیل گفتار انجام نشد؛ فایل باید WAV مونو PCM16 باشد: {exc}"
+                    finally:
+                        try:
+                            target.unlink(missing_ok=True)
+                        except OSError:
+                            logging.exception("Could not remove temporary STT file")
             elif command == ".ocr":
                 reply = await message.get_reply_message()
                 if reply is None:
