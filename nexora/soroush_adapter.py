@@ -42,18 +42,37 @@ async def _account_command(client, message, raw: str):
 
 def _panel(registry) -> str:
     return (
-        "╭─ ⚡ NEXORA ULTRA | پنل اصلی\n"
-        "├─ وضعیت: متصل به سروش‌پلاس\n"
-        "├─ راهنما: .help\n"
-        "├─ ابزارها: .tools\n"
-        "├─ بازی‌ها: .games\n"
-        "├─ تکرار متن در همین گروه: .repeat 10|متن\n"
-        "├─ توقف تکرار: .repeat stop\n"
-        "├─ وضعیت تکرار: .repeat status\n"
-        "├─ ویرایش پروفایل: .profile نام|بیو\n"
-        "╰─ فرمان‌ها با نقطه شروع می‌شوند."
+        "╭━━━━ ⚡ NEXORA ULTRA ━━━━╮\n"
+        "│ پنل مدیریت سلف سروش‌پلاس\n"
+        "├─ 🧭 عمومی\n"
+        "│ .help  راهنمای کامل فرمان‌ها\n"
+        "│ .status  وضعیت هسته\n"
+        "│ .ping  تست پاسخ‌گویی\n"
+        "├─ 👤 حساب و گفتگو\n"
+        "│ .me  مشخصات حساب\n"
+        "│ .dialogs  فهرست گفتگوها\n"
+        "│ .profile نام|بیو  ویرایش پروفایل\n"
+        "│ .archive شناسه  بایگانی گفتگو\n"
+        "│ .unarchive شناسه  بازگردانی گفتگو\n"
+        "├─ 🛠 ابزارهای متن\n"
+        "│ .tools  فهرست ابزارها\n"
+        "│ .count متن  آمار متن\n"
+        "│ .reverse متن  برعکس متن\n"
+        "│ .style bold متن  استایل متن\n"
+        "│ .b64enc متن  کدگذاری\n"
+        "│ .sha256 متن  هش متن\n"
+        "├─ 🗂 مدیریت شخصی\n"
+        "│ .note متن  ذخیره یادداشت\n"
+        "│ .task add متن  ثبت کار\n"
+        "│ .reminders  یادآورها\n"
+        "├─ 🎮 سرگرمی\n"
+        "│ .games  فهرست بازی‌ها\n"
+        "├─ 🔁 زمان‌بندی گروه\n"
+        "│ .repeat 10|متن  تکرار هر ۱۰ دقیقه\n"
+        "│ .repeat status  وضعیت\n"
+        "│ .repeat stop  توقف\n"
+        "╰─ برای کپی، فرمان هر خط را انتخاب کن."
     )
-
 
 def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None]) -> None:
     try:
