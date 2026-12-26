@@ -29,7 +29,7 @@ def test_qr_command_sends_photo_and_cleans_temp_file(monkeypatch, tmp_path):
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     monkeypatch.setattr(soroush_adapter, "MEDIA_DIR", tmp_path)
 
