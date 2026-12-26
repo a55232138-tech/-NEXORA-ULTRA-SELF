@@ -237,7 +237,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             response = f"⏰ یادآور #{reminder_id} در همین گفتگو ثبت شد."
                         except ValueError:
                             response = "❌ تاریخ نامعتبر است؛ قالب YYYY-MM-DDTHH:MM را استفاده کن."
-
+            elif command == ".repeat":
                 if not getattr(message, "is_group", False):
                     response = "❌ زمان‌بندی تکرار فقط داخل گروه فعال می‌شود."
                 elif args == "stop":
