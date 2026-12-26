@@ -50,6 +50,6 @@ def test_tts_command_sends_voice_and_cleans_temp_file(monkeypatch, tmp_path):
             replies.append(text)
 
     asyncio.run(captured["handlers"][me_filter](None, Message()))
-    assert sent == [(1234, str(tmp_path / "tts_88.mp3"), "سلام دنیا".encode())]
+    assert sent == [(1234, str(tmp_path / "tts_1234_88.mp3"), "سلام دنیا".encode())]
     assert "ارسال شد" in replies[-1]
-    assert not (tmp_path / "tts_88.mp3").exists()
+    assert not (tmp_path / "tts_1234_88.mp3").exists()
