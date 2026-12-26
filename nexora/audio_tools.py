@@ -1,0 +1,58 @@
+"""Optional speech tools: Edge TTS output and offline Vosk transcription."""
+from __future__ import annotations
+
+import asyncio
+import json
+import wave
+from pathlib import Path
+
+
+async def _edge_tts_save(text: str, output: Path, voice: str, rate: str) -> Path:
+    import edge_tts
+    communicate = edge_tts.Communicate(text, voice=voice, rate=rate)
+    await communicate.save(str(output))
+    return output
+
+
+def text_to_speech(text: str, output: str | Path, voice: str = "fa-IR-DilaraNeural",
+                   rate: str = "+0%") -> Path:
+    if not text.strip() or len(text) > 5000:
+        raise ValueError("متن باید بین ۱ تا ۵۰۰۰ نویسه باشد.")
+    target = Path(output).expanduser()
+    if target.suffix.lower() != ".mp3":
+        raise ValueError("پسوند خروجی باید mp3 باشد.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        asyncio.run(_edge_tts_save(text, target, voice, rate))
+    except ImportError as exc:
+        raise RuntimeError("ابتدا نصب کن: pip install -r requirements-audio.txt") from exc
+    return target
+
+
+def speech_to_text(audio_path: str | Path, model_path: str | Path) -> str:
+    try:
+        from vosk import Model, KaldiRecognizer
+    except ImportError as exc:
+        raise RuntimeError("ابتدا نصب کن: pip install -r requirements-audio.txt") from exc
+    audio = Path(audio_path).expanduser()
+    model_dir = Path(model_path).expanduser()
+    if not model_dir.is_dir():
+        raise FileNotFoundError(f"پوشه مدل Vosk پیدا نشد: {model_dir}")
+    with wave.open(str(audio), "rb") as wav:
+        if wav.getnchannels() != 1 or wav.getsampwidth() != 2:
+            raise ValueError("فایل WAV باید mono و PCM شانزده‌بیتی باشد.")
+        model = Model(str(model_dir))
+        recognizer = KaldiRecognizer(model, wav.getframerate())
+        chunks = []
+        while True:
+            data = wav.readframes(4000)
+            if not data:
+                break
+            if recognizer.AcceptWaveform(data):
+                result = json.loads(recognizer.Result())
+                if result.get("text"):
+                    chunks.append(result["text"])
+        final = json.loads(recognizer.FinalResult())
+        if final.get("text"):
+            chunks.append(final["text"])
+    return " ".join(chunks).strip()
