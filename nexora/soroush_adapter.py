@@ -164,9 +164,24 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command == ".react":
+                if not args:
+                    response = "روش: .react ❤️"
+                else:
+                    await message.react(args)
+                    response = f"✅ واکنش {args} ثبت شد."
+            elif command == ".markread":
+                await message.mark_read()
+                response = "✅ پیام به‌عنوان خوانده‌شده علامت خورد."
+            elif command == ".pin":
+                await message.pin()
+                response = "📌 پیام سنجاق شد."
+            elif command == ".delete":
+                await message.delete()
+                return
             elif command == ".schedule":
-                if not getattr(message, "chat_id", None):
-                    response = "❌ شناسه مقصد گفتگو در رویداد موجود نیست."
+                if not (getattr(message, "is_group", False) or getattr(message, "is_channel", False)):
+                    response = "❌ زمان‌بندی فقط در گروه یا کانال فعال است."
                 elif args == "stop":
                     response = "🛑 پیام زمان‌بندی‌شده لغو شد." if scheduler.cancel(message.chat_id) else "پیام زمان‌بندی‌شده‌ای وجود ندارد."
                 elif args == "status":
