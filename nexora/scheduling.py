@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -44,6 +45,10 @@ class ScheduledMessageManager:
         try:
             await asyncio.sleep(delay)
             await self.sender(chat_id, text)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logging.exception("Scheduled message delivery failed for chat %s", chat_id)
         finally:
             self.jobs.pop(chat_id, None)
 
