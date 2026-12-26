@@ -79,6 +79,12 @@ def build_registry() -> CommandRegistry:
     started = time.monotonic()
     registry.register(Command("help", ".help", "نمایش راهنمای فرمان‌ها",
                               lambda _a, ctx: ctx["registry"].help_text()))
+    registry.register(Command("panel", ".panel", "نمایش پنل اصلی",
+                              lambda _a, _ctx: "⚡ NEXORA ULTRA\\n.help راهنما | .tools ابزارها | .games بازی‌ها | .status وضعیت"))
+    registry.register(Command("menu", ".menu", "میانبر پنل اصلی",
+                              lambda _a, ctx: ctx["registry"].dispatch(".panel", ctx)))
+    registry.register(Command("tools", ".tools", "راهنمای ابزارهای متن",
+                              lambda _a, _ctx: ".count متن | .reverse متن | .clean متن | .style bold متن | .urlenc متن | .urldec متن | .b64enc متن | .b64dec متن | .sha256 متن"))
     registry.register(Command("ping", ".ping", "بررسی پاسخ‌گویی", lambda _a, _c: "🏓 Pong"))
     registry.register(Command("status", ".status", "وضعیت هسته", lambda _a, _c: "✅ هسته فعال است"))
     registry.register(Command("calc", ".calc 12*8", "ماشین‌حساب امن",
