@@ -23,7 +23,7 @@ def make_registry():
     registry=build_registry()
     guess, ttt=GuessGame(), TicTacToe()
     store=ProductivityStore(ROOT/"nexora_data.sqlite3")
-    registry.register(Command("games",".games","فهرست بازی‌ها",lambda _a,_c:"🎮 حدس عدد: .guess start | سنگ‌کاغذقیچی: .rps rock | دوز: .ttt new"))
+    registry.register(Command("games",".games","فهرست بازی‌ها",lambda _a,_c:"🎮 بازی‌ها و سرگرمی:\\n.guess start — حدس عدد\\n.rps rock|paper|scissors — سنگ‌کاغذقیچی\\n.ttt new — دوز محلی\\n.coin — شیر یا خط\\n.8ball — گوی جادویی\\n.choose گزینه۱، گزینه۲ — انتخاب تصادفی\\n.randint 1 100 — عدد تصادفی\\n.scramble کلمه — به‌هم‌ریختن حروف\\n.dice 20 — تاس چندوجهی"))
     registry.register(Command("guess",".guess start | .guess 42","بازی حدس عدد",lambda a,_c:guess.start() if a.lower()=="start" else guess.guess(a)))
     registry.register(Command("rps",".rps rock|paper|scissors","سنگ‌کاغذقیچی",lambda a,_c:play_rps(a)))
     registry.register(Command("ttt",".ttt new | .ttt 5","دوز دو نفره محلی",lambda a,_c:(ttt.reset() or "بازی جدید!\n"+ttt.render()) if a.lower()=="new" else ttt.move(a)))
