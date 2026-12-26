@@ -50,7 +50,7 @@ def test_qr_command_sends_photo_and_cleans_temp_file(monkeypatch, tmp_path):
             replies.append(text)
 
     asyncio.run(captured["handlers"][me_filter](None, Message()))
-    assert sent[0][0:2] == (1234, str(tmp_path / "qr_89.png"))
+    assert sent[0][0:2] == (1234, str(tmp_path / "qr_1234_89.png"))
     assert sent[0][3] == b"https://example.com"
     assert "ارسال شد" in replies[-1]
-    assert not (tmp_path / "qr_89.png").exists()
+    assert not (tmp_path / "qr_1234_89.png").exists()
