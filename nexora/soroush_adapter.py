@@ -62,6 +62,7 @@ def _panel(registry) -> str:
         "│ .profile نام|بیو  ویرایش پروفایل\n"
         "│ .archive شناسه  بایگانی گفتگو\n"
         "│ .unarchive شناسه  بازگردانی گفتگو\n"
+        "│ .ocr [fas|eng]  استخراج متن از عکس پاسخ‌داده‌شده\n"
         "│ .qr متن  ساخت و ارسال QR\n"
         "│ .tts متن  تبدیل متن به ویس فارسی\n"
         "│ .react ❤️  واکنش به پیام فرمان\n"
@@ -174,6 +175,25 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command == ".ocr":
+                reply = await message.get_reply_message()
+                if reply is None:
+                    response = "برای OCR باید روی پیام عکس پاسخ بدهی: .ocr fas"
+                else:
+                    target = MEDIA_DIR / f"ocr_{getattr(message, 'id', 'latest')}.img"
+                    language = args.strip() or "fas"
+                    try:
+                        await reply.download(file=str(target))
+                        from nexora.media_tools import image_to_text
+                        extracted = await asyncio.to_thread(image_to_text, target, language)
+                        response = "📝 متن استخراج‌شده:\\n" + (extracted[:3500] or "متنی شناسایی نشد.")
+                    except (RuntimeError, ValueError, OSError) as exc:
+                        response = f"❌ OCR انجام نشد: {exc}"
+                    finally:
+                        try:
+                            target.unlink(missing_ok=True)
+                        except OSError:
+                            logging.exception("Could not remove temporary OCR file")
             elif command == ".qr":
                 if not args:
                     response = "روش: .qr متن یا لینک"
