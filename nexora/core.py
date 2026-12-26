@@ -80,7 +80,7 @@ def build_registry() -> CommandRegistry:
     registry.register(Command("help", ".help", "نمایش راهنمای فرمان‌ها",
                               lambda _a, ctx: ctx["registry"].help_text()))
     registry.register(Command("panel", ".panel", "نمایش پنل اصلی",
-                              lambda _a, _ctx: "⚡ NEXORA ULTRA\\n.help راهنما | .tools ابزارها | .games بازی‌ها | .status وضعیت"))
+                              lambda _a, _ctx: "⚡ NEXORA ULTRA\n.help راهنما | .tools ابزارها | .games بازی‌ها | .status وضعیت"))
     registry.register(Command("menu", ".menu", "میانبر پنل اصلی",
                               lambda _a, ctx: ctx["registry"].dispatch(".panel", ctx)))
     registry.register(Command("tools", ".tools", "راهنمای ابزارهای متن",
