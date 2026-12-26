@@ -62,6 +62,12 @@ class GroupPartyGames:
 
     def __init__(self):
         self.sessions = {}
+        self.leaderboards = {}
+
+    @staticmethod
+    def _normalize_answer(value: str) -> str:
+        table = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+        return value.translate(table).casefold().strip()
 
     def handle(self, group_id: int, user_id: int, action: str) -> str:
         action = action.strip()
@@ -97,6 +103,12 @@ class GroupPartyGames:
             }
             return f"🎯 بازی {kind} شروع شد!\n{data['question']}\nبرای شرکت .party join و سپس .party answer پاسخ"
         if not session:
+            if verb == "top":
+                board = self.leaderboards.get(group_id, {})
+                rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
+                return "🏆 جدول امتیازهای گروه:\\n" + ("\\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
+            if verb == "status":
+                return self.handle(group_id, user_id, "top")
             return "بازی فعالی نیست؛ برای شروع .party start quiz را بزن."
         if verb == "join":
             session["players"].add(user_id)
