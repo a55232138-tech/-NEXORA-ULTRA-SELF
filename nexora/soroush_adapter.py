@@ -11,6 +11,7 @@ from nexora.repeating import RepeatManager
 from nexora.games import GroupPartyGames
 from nexora.scheduling import ScheduledMessageManager
 from nexora.polls import GroupPollManager
+from nexora.autoreply import AutoReplyManager
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -58,6 +59,9 @@ def _panel(registry) -> str:
         "│ .status  وضعیت هسته\n"
         "│ .ping  تست پاسخ‌گویی\n"
         "├─ 👤 حساب و گفتگو\n"
+        "│ .afk متن  پاسخ خودکار پیوی\n"
+        "│ .back  خاموش کردن پاسخ خودکار\n"
+        "│ .afkstatus  وضعیت پاسخ خودکار\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
         "│ .profile نام|بیو  ویرایش پروفایل\n"
@@ -124,6 +128,21 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     scheduler = ScheduledMessageManager(lambda chat_id, text: client.send_message(chat_id, text))
     party_games = GroupPartyGames()
     polls = GroupPollManager()
+    auto_reply = AutoReplyManager()
+
+    @client.on_message(filters.private)
+    async def on_private_incoming(_client, message):
+        if getattr(message, "out", False):
+            return
+        sender = getattr(message, "sender_id", None)
+        if sender is None:
+            return
+        response = auto_reply.response_for(int(sender))
+        if response:
+            try:
+                await message.reply(response)
+            except Exception:
+                logging.exception("Private auto reply failed")
 
     @client.on_message(filters.group)
     async def on_group_party_message(_client, message):
@@ -250,6 +269,17 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             target.unlink(missing_ok=True)
                         except OSError:
                             logging.exception("Could not remove temporary TTS file")
+            elif command == ".afk":
+                try:
+                    auto_reply.enable(args)
+                    response = "🌙 پاسخ خودکار پیوی فعال شد."
+                except ValueError as exc:
+                    response = f"❌ {exc}"
+            elif command == ".back":
+                auto_reply.disable()
+                response = "☀️ پاسخ خودکار غیرفعال شد."
+            elif command == ".afkstatus":
+                response = "🌙 وضعیت پاسخ خودکار: " + auto_reply.status()
             elif command == ".react":
                 if not args:
                     response = "روش: .react ❤️"
