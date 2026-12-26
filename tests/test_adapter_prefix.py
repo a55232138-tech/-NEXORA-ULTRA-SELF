@@ -1,0 +1,39 @@
+import asyncio
+import sys
+import types
+
+from nexora.soroush_adapter import run_soroush
+
+
+def test_custom_prefix_is_normalized_for_adapter_commands(monkeypatch):
+    captured = {}
+    class FakeClient:
+        def __init__(self, _session):
+            self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+            return decorator
+        def start(self):
+            pass
+        def run_until_disconnected(self):
+            pass
+
+    me_filter = object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object())
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    run_soroush("test-session", "!", lambda raw: "pong" if raw == "!ping" else None)
+    replies = []
+
+    class Message:
+        raw_text = "!ping"
+        async def edit(self, text):
+            replies.append(text)
+        async def reply(self, text):
+            replies.append(text)
+
+    asyncio.run(captured["handlers"][me_filter](None, Message()))
+    assert replies == ["pong"]
