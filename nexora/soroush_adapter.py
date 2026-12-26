@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Callable
 
 from nexora.repeating import RepeatManager
 from nexora.games import GroupPartyGames
+from nexora.scheduling import ScheduledMessageManager
 
 
 async def _account_command(client, message, raw: str):
@@ -98,6 +100,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     client = SoroushClient(session_name)
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
+    scheduler = ScheduledMessageManager(lambda chat_id, text: client.send_message(chat_id, text))
     party_games = GroupPartyGames()
 
     @client.on_message(filters.group)
@@ -148,6 +151,25 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command == ".schedule":
+                if not getattr(message, "is_group", False):
+                    response = "❌ زمان‌بندی پیام فقط داخل گروه فعال می‌شود."
+                elif args == "stop":
+                    response = "🛑 پیام زمان‌بندی‌شده لغو شد." if scheduler.cancel(message.chat_id) else "پیام زمان‌بندی‌شده‌ای وجود ندارد."
+                elif args == "status":
+                    job = scheduler.status(message.chat_id)
+                    response = (f"🗓 زمان ارسال: {job.run_at.isoformat(timespec='minutes')}\\nمتن: {job.text}"
+                                if job else "پیام زمان‌بندی‌شده‌ای وجود ندارد.")
+                else:
+                    when, sep, body = args.partition("|")
+                    if not sep:
+                        response = "روش: .schedule 2027-01-01T10:30|متن پیام\\nلغو: .schedule stop"
+                    else:
+                        try:
+                            job = scheduler.schedule(message.chat_id, datetime.fromisoformat(when.strip()), body)
+                            response = f"✅ پیام برای {job.run_at.isoformat(timespec='minutes')} زمان‌بندی شد."
+                        except (ValueError, TypeError) as exc:
+                            response = f"❌ {exc}"
             elif command in {".panel", ".menu"}:
                 response = _panel(None)
             elif command == ".tools":
@@ -186,3 +208,4 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         client.run_until_disconnected()
     finally:
         repeat.stop_all()
+        scheduler.stop_all()
