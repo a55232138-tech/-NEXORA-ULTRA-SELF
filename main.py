@@ -66,7 +66,7 @@ def make_registry():
 
 def main():
     parser=argparse.ArgumentParser(description="NEXORA ULTRA SELF")
-    parser.add_argument("--check",action="store_true")
+    parser.add_argument("--check",action="store_true")\n    parser.add_argument("--connect",action="store_true",help="اتصال به حساب سروش پلاس")
     args=parser.parse_args()
     config=load_config()
     logging.basicConfig(level=getattr(logging,config.get("log_level","INFO").upper(),logging.INFO))
