@@ -21,3 +21,11 @@ def test_guess_game():
 
 def test_rps_invalid():
     assert "روش استفاده" in play_rps("invalid")
+
+
+def test_panel_and_tools_commands():
+    registry = build_registry()
+    context = {"registry": registry}
+    assert "NEXORA ULTRA" in registry.dispatch(".panel", context)
+    assert ".count متن" in registry.dispatch(".tools", context)
+    assert "راهنمای" in registry.dispatch(".help", context)
