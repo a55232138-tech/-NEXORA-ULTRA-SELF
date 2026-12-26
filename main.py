@@ -4,7 +4,7 @@ from pathlib import Path
 from nexora.core import Command, build_registry
 from nexora.games import GuessGame, TicTacToe, play_rps
 from nexora.productivity import ProductivityStore, local_time
-from nexora.text_tools import decorate, persian_digits
+from nexora.text_tools import (decorate, persian_digits, reverse_text, remove_diacritics,\n                               text_stats, url_encode, url_decode, base64_encode,\n                               base64_decode, sha256_text)
 from nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text
 from nexora.audio_tools import text_to_speech, speech_to_text
 
@@ -83,6 +83,21 @@ def make_registry():
         try: return decorate(txt,name)
         except ValueError: return "استایل‌های مجاز: bold, italic, bubble, fullwidth, mono"
     registry.register(Command("style",".style bold متن","استایل متن لاتین",lambda a,_c:style(a)))
+
+    registry.register(Command("reverse",".reverse متن","برعکس کردن متن",lambda a,_c:reverse_text(a)))
+    registry.register(Command("clean",".clean متن","حذف اعراب و نشانه‌های ترکیبی",lambda a,_c:remove_diacritics(a)))
+    def stats(a):
+        s=text_stats(a)
+        return f"تعداد نویسه: {s['characters']} | بدون فاصله: {s['characters_no_spaces']} | کلمه: {s['words']} | خط: {s['lines']}"
+    registry.register(Command("count",".count متن","آمار متن",lambda a,_c:stats(a)))
+    registry.register(Command("urlenc",".urlenc متن","کدگذاری URL",lambda a,_c:url_encode(a)))
+    registry.register(Command("urldec",".urldec متن-کدشده","بازکردن کد URL",lambda a,_c:url_decode(a)))
+    registry.register(Command("b64enc",".b64enc متن","کدگذاری Base64",lambda a,_c:base64_encode(a)))
+    def b64dec(a):
+        try: return base64_decode(a)
+        except ValueError: return "❌ ورودی Base64 معتبر UTF-8 نیست."
+    registry.register(Command("b64dec",".b64dec متن-کدشده","بازکردن Base64",lambda a,_c:b64dec(a)))
+    registry.register(Command("sha256",".sha256 متن","محاسبه هش SHA-256 متن",lambda a,_c:sha256_text(a)))
     def file_args(a):
         return a.split("|", 1) if "|" in a else [a]
     def qr(a):
