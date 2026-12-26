@@ -165,6 +165,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
+        if reminder_notifier is not None:
+            reminder_notifier.start()
         if getattr(message, "out", False):
             return
         sender = getattr(message, "sender_id", None)
@@ -179,6 +181,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     @client.on_message(filters.new_chat_members)
     async def on_new_group_member(_client, message):
+        if reminder_notifier is not None:
+            reminder_notifier.start()
         welcome_text = welcome.get(getattr(message, "chat_id", 0))
         if welcome_text:
             try:
@@ -188,6 +192,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     @client.on_message(filters.group)
     async def on_group_party_message(_client, message):
+        if reminder_notifier is not None:
+            reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
         if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower()}:
@@ -209,6 +215,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     @client.on_message(filters.me)
     async def on_own_message(_client, message):
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
+        if reminder_notifier is not None:
+            reminder_notifier.start()
         if not raw.startswith(prefix):
             return
         command_token = raw.split(" ", 1)[0]
@@ -217,9 +225,6 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         canonical_raw = "." + raw[len(prefix):]
         if command in {".party", ".poll"}:
             return
-
-        if reminder_notifier is not None:
-            reminder_notifier.start()
 
         try:
             if command == ".remind":
