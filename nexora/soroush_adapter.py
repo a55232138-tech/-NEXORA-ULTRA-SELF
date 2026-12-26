@@ -78,6 +78,9 @@ def _panel(registry) -> str:
         "│ .archive شناسه  بایگانی گفتگو\n"
         "│ .unarchive شناسه  بازگردانی گفتگو\n"
         "│ .stt  تبدیل گفتار از فایل WAV پاسخ‌داده‌شده\n"
+        "│ .sendmedia مسیر|توضیح  ارسال رسانه\n"
+        "│ .senddoc مسیر|توضیح  ارسال به‌صورت فایل\n"
+        "│ .sendvoice مسیر|توضیح  ارسال یادداشت صوتی\n"
         "│ .ocr [fas|eng]  استخراج متن از عکس پاسخ‌داده‌شده\n"
         "│ .qr متن  ساخت و ارسال QR\n"
         "│ .tts متن  تبدیل متن به ویس فارسی\n"
@@ -218,6 +221,18 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command in {".sendmedia", ".senddoc", ".sendvoice"}:
+                path_text, sep, caption = args.partition("|")
+                source = Path(path_text.strip()).expanduser()
+                if not source.is_file():
+                    response = "❌ فایل پیدا نشد. روش: .sendmedia مسیر-فایل|توضیح"
+                else:
+                    await client.send_file(
+                        message.chat_id, str(source), caption=caption.strip() if sep else None,
+                        force_document=(command == ".senddoc"),
+                        voice_note=(command == ".sendvoice"),
+                    )
+                    response = "✅ فایل ارسال شد."
             elif command == ".stt":
                 reply = await message.get_reply_message()
                 if reply is None:
