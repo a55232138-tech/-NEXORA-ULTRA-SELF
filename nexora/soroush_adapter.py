@@ -64,6 +64,8 @@ def _panel(registry) -> str:
         "│ .afkstatus  وضعیت پاسخ خودکار\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
+        "│ .chatinfo  اطلاعات گفتگو\n"
+        "│ .userinfo شناسه  اطلاعات عمومی کاربر\n"
         "│ .mute شناسه دقیقه  سکوت موقت عضو گروه\n"
         "│ .unmute شناسه  رفع سکوت عضو\n"
         "│ .kick شناسه  اخراج عضو گروه\n"
@@ -299,6 +301,22 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command == ".pin":
                 await message.pin()
                 response = "📌 پیام سنجاق شد."
+            elif command == ".chatinfo":
+                chat = await client.get_chat(message.chat_id)
+                title = getattr(chat, "title", None) or getattr(chat, "name", None) or "گفتگو"
+                count = getattr(chat, "participants_count", None)
+                response = f"💬 {title}\\nشناسه: {message.chat_id}" + (f"\\nاعضا: {count}" if count is not None else "")
+            elif command == ".userinfo":
+                if not args.isdigit():
+                    response = "روش: .userinfo شناسه-کاربر"
+                else:
+                    user = await client.get_user(int(args))
+                    if user is None:
+                        response = "❌ کاربر پیدا نشد."
+                    else:
+                        full_name = " ".join(filter(None, [getattr(user, "first_name", ""), getattr(user, "last_name", "")]))
+                        username = getattr(user, "username", None)
+                        response = f"👤 {full_name or 'بدون نام'}\\nشناسه: {getattr(user, 'id', args)}" + (f"\\nنام کاربری: @{username}" if username else "")
             elif command in {".mute", ".unmute", ".kick"}:
                 if not getattr(message, "is_group", False):
                     response = "❌ مدیریت اعضا فقط در گروه انجام می‌شود."
