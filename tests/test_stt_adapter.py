@@ -26,7 +26,7 @@ def test_stt_command_transcribes_replied_wav_and_cleans_file(monkeypatch, tmp_pa
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object(), left_chat_member=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     model_dir = tmp_path / "vosk-fa"
     model_dir.mkdir()
