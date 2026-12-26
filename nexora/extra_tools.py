@@ -274,3 +274,158 @@ def alternating_case(text: str) -> str:
         else:
             out.append(ch)
     return "".join(out)
+
+
+def title_case(text: str) -> str:
+    return text.title()
+
+
+def sentence_case(text: str) -> str:
+    value = normalize_whitespace(text)
+    return value[:1].upper() + value[1:].lower() if value else value
+
+
+def camel_case(text: str) -> str:
+    words = re.findall(r"[^\\W_]+", text.casefold(), flags=re.UNICODE)
+    return (words[0] if words else "") + "".join(w[:1].upper() + w[1:] for w in words[1:])
+
+
+def snake_case(text: str) -> str:
+    words = re.findall(r"[^\\W_]+", text.casefold(), flags=re.UNICODE)
+    return "_".join(words)
+
+
+def kebab_case(text: str) -> str:
+    return snake_case(text).replace("_", "-")
+
+
+def wrap_text(text: str, width: int = 72) -> str:
+    import textwrap
+    if not 10 <= width <= 240:
+        raise ValueError("عرض باید بین ۱۰ تا ۲۴۰ باشد.")
+    return "\\n".join(textwrap.wrap(text, width=width, replace_whitespace=False,
+                                      drop_whitespace=True, break_long_words=False))
+
+
+def reverse_words(text: str) -> str:
+    return " ".join(text.split()[::-1])
+
+
+def sort_words(text: str, reverse: bool = False) -> str:
+    words = re.findall(r"[^\\W_]+", text, flags=re.UNICODE)
+    return " ".join(sorted(words, key=str.casefold, reverse=reverse))
+
+
+def unique_words(text: str) -> str:
+    seen, result = set(), []
+    for word in re.findall(r"[^\\W_]+", text, flags=re.UNICODE):
+        key = word.casefold()
+        if key not in seen:
+            seen.add(key)
+            result.append(word)
+    return " ".join(result)
+
+
+def shuffle_lines(text: str) -> str:
+    import random
+    rows = text.splitlines()
+    random.shuffle(rows)
+    return "\\n".join(rows)
+
+
+def html_escape(text: str) -> str:
+    import html
+    return html.escape(text, quote=True)
+
+
+def html_unescape(text: str) -> str:
+    import html
+    return html.unescape(text)
+
+
+def strip_html(text: str) -> str:
+    return re.sub(r"<[^>]{0,1000}>", "", html_unescape(text))
+
+
+def url_domain(url: str) -> str:
+    parsed = urlparse(url if "://" in url else "https://" + url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("آدرس معتبر نیست.")
+    return parsed.hostname.lower()
+
+
+def is_valid_url(value: str) -> bool:
+    try:
+        url_domain(value.strip())
+        return True
+    except ValueError:
+        return False
+
+
+def markdown_table(text: str) -> str:
+    rows = [line.split("|") for line in text.splitlines() if line.strip()]
+    if not rows:
+        return "متنی برای جدول وجود ندارد."
+    width = max(len(row) for row in rows)
+    normalized = [[cell.strip() for cell in row] + [""] * (width-len(row)) for row in rows]
+    header = "| " + " | ".join(normalized[0]) + " |"
+    divider = "| " + " | ".join("---" for _ in range(width)) + " |"
+    body = ["| " + " | ".join(row) + " |" for row in normalized[1:]]
+    return "\\n".join([header, divider, *body])
+
+
+def text_diff(left: str, right: str) -> str:
+    import difflib
+    diff = difflib.unified_diff(left.splitlines(), right.splitlines(),
+                                fromfile="قبل", tofile="بعد", lineterm="")
+    result = "\\n".join(diff)
+    return result or "تفاوتی پیدا نشد."
+
+
+def count_lines(text: str) -> int:
+    return len(text.splitlines())
+
+
+def count_words(text: str) -> int:
+    return len(re.findall(r"[^\\W_]+", text, flags=re.UNICODE))
+
+
+def count_characters(text: str) -> int:
+    return len(text)
+
+
+def redact_digits(text: str) -> str:
+    return re.sub(r"\\d", "•", text)
+
+
+def quote_lines(text: str, prefix: str = "> ") -> str:
+    return "\\n".join(prefix + line for line in text.splitlines())
+
+
+def unquote_lines(text: str) -> str:
+    return "\\n".join(re.sub(r"^\\s*>\\s?", "", line) for line in text.splitlines())
+
+
+def random_choice(text: str) -> str:
+    import random
+    choices = [item.strip() for item in re.split(r"[,،|]", text) if item.strip()]
+    if not choices:
+        raise ValueError("گزینه‌ای وارد نشده است.")
+    return random.choice(choices)
+
+
+def parse_key_value(text: str) -> str:
+    pairs = []
+    for item in text.splitlines():
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        if key.strip():
+            pairs.append((key.strip(), value.strip()))
+    return json.dumps(dict(pairs), ensure_ascii=False, indent=2)
+
+
+def text_fingerprint(text: str) -> str:
+    import hashlib
+    normalized = normalize_whitespace(text).casefold()
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
