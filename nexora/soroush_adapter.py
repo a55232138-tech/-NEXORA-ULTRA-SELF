@@ -143,5 +143,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 logging.exception("Could not edit command message")
 
     print("اتصال NEXORA به سروش‌پلاس در حال اجراست.")
-    client.start()
-    client.run_until_disconnected()
+    try:
+        client.start()
+        client.run_until_disconnected()
+    finally:
+        repeat.stop_all()
