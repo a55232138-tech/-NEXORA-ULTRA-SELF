@@ -103,8 +103,12 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             else:
                 response = dispatch(raw)
             if response:
-                # Replace the command in place so the chat does not retain both messages.
-                await message.edit(response)
+                # Replace the command in place; fall back to a reply if editing is unavailable.
+                try:
+                    await message.edit(response)
+                except Exception:
+                    logging.exception("Could not edit command; falling back to reply")
+                    await message.reply(response)
         except Exception:
             logging.exception("Soroush command failed: %s", command)
             try:
