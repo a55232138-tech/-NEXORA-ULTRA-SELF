@@ -20,7 +20,7 @@ def test_adapter_registers_owner_only_handler_and_dispatches(monkeypatch):
             captured["started"] = True
         def run_until_disconnected(self):
             captured["ran"] = True
-    fake_filters = types.SimpleNamespace(me=object(), group=object(), private=object())
+    fake_filters = types.SimpleNamespace(me=object(), group=object(), private=object(), new_chat_members=object())
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
     fake_module.filters = fake_filters
@@ -53,7 +53,7 @@ def test_group_party_handler_replies_to_group_participants(monkeypatch):
     group_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=object(), group=group_filter, private=object())
+    fake_module.filters = types.SimpleNamespace(me=object(), group=group_filter, private=object(), new_chat_members=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _line: None)
     replies = []
@@ -88,7 +88,7 @@ def test_group_poll_handler_is_available_to_members(monkeypatch):
     group_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=object(), group=group_filter, private=object())
+    fake_module.filters = types.SimpleNamespace(me=object(), group=group_filter, private=object(), new_chat_members=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _raw: None)
     replies = []
@@ -130,7 +130,7 @@ def test_native_message_actions_are_wired(monkeypatch):
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _raw: None)
     events = []
