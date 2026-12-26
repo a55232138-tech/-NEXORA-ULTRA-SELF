@@ -118,7 +118,7 @@ def build_registry() -> CommandRegistry:
     add("uuid", ".uuid", "ساخت شناسه UUID", lambda _a: extra_tools.random_uuid())
     add("dice", ".dice [وجه]", "تاس با تعداد وجه دلخواه", lambda a: f"🎲 {extra_tools.dice(int(a) if a else 6)}")
     add("utc", ".utc", "زمان فعلی UTC", lambda _a: extra_tools.utc_timestamp())
-    add("wrap", ".wrap [عرض] متن", "شکستن خطوط متن", lambda a: extra_tools.wrap_text(a.partition(" ")[2], int(a.split(" ", 1)[0]) if a.split(" ", 1)[0].isdigit() else 60))
+    add("wrap", ".wrap عرض|متن", "شکستن خطوط متن", lambda a: extra_tools.wrap_text(a.partition("|")[2], int(a.partition("|")[0]) if a.partition("|")[0].isdigit() else 60))
     add("noblank", ".noblank متن", "حذف خطوط خالی", extra_tools.remove_blank_lines)
     add("revwords", ".revwords متن", "معکوس کردن ترتیب واژه‌ها", extra_tools.reverse_words)
     add("title", ".title متن", "تبدیل به Title Case", extra_tools.title_case)
