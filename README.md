@@ -174,3 +174,5 @@ python main.py --connect
 فایل‌های موقت پس از ارسال پاک می‌شوند. TTS برای ساخت صدا به اینترنت نیاز دارد.
 
 - `.ocr fas` استخراج متن فارسی از عکسی که به آن پاسخ داده‌ای؛ نیازمند `pip install -r requirements-media.txt` و نصب موتور Tesseract به‌همراه زبان `fas` روی دستگاه.
+
+- `.stt` تبدیل گفتار فایل WAV پاسخ‌داده‌شده به متن؛ نیازمند `pip install -r requirements-audio.txt` و مدل فارسی Vosk در `models/vosk-fa`. ورودی باید WAV مونو PCM16 باشد.
