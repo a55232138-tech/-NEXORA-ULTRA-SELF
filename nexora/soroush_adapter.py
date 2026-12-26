@@ -89,6 +89,9 @@ def _panel(registry) -> str:
         "│ .repeat 10|متن  تکرار هر ۱۰ دقیقه\n"
         "│ .repeat status  وضعیت\n"
         "│ .repeat stop  توقف\n"
+        "│ .schedule تاریخ|متن  ارسال یک‌باره زمان‌بندی‌شده\n"
+        "│ .schedule status  وضعیت\n"
+        "│ .schedule stop  لغو\n"
         "╰─ برای کپی، فرمان هر خط را انتخاب کن."
     )
 
