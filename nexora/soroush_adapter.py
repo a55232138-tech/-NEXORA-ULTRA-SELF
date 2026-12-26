@@ -275,8 +275,9 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 elif not MODEL_DIR.is_dir():
                     response = "❌ مدل فارسی Vosk پیدا نشد؛ پوشه مدل را در models/vosk-fa قرار بده."
                 else:
-                    target = MEDIA_DIR / f"stt_{getattr(message, 'id', 'latest')}.wav"
+                    target = MEDIA_DIR / f"stt_{message.chat_id}_{getattr(message, 'id', 'latest')}.wav"
                     try:
+                        MEDIA_DIR.mkdir(parents=True, exist_ok=True)
                         await reply.download(file=str(target))
                         from nexora.audio_tools import speech_to_text
                         transcript = await asyncio.to_thread(speech_to_text, target, MODEL_DIR)
@@ -293,9 +294,10 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 if reply is None:
                     response = "برای OCR باید روی پیام عکس پاسخ بدهی: .ocr fas"
                 else:
-                    target = MEDIA_DIR / f"ocr_{getattr(message, 'id', 'latest')}.img"
+                    target = MEDIA_DIR / f"ocr_{message.chat_id}_{getattr(message, 'id', 'latest')}.img"
                     language = args.strip() or "fas"
                     try:
+                        MEDIA_DIR.mkdir(parents=True, exist_ok=True)
                         await reply.download(file=str(target))
                         from nexora.media_tools import image_to_text
                         extracted = await asyncio.to_thread(image_to_text, target, language)
@@ -311,7 +313,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 if not args:
                     response = "روش: .qr متن یا لینک"
                 else:
-                    target = MEDIA_DIR / f"qr_{getattr(message, 'id', 'latest')}.png"
+                    target = MEDIA_DIR / f"qr_{message.chat_id}_{getattr(message, 'id', 'latest')}.png"
                     try:
                         from nexora.media_tools import create_qr
                         await asyncio.to_thread(create_qr, args, target)
@@ -328,7 +330,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 if not args:
                     response = "روش: .tts متن فارسی"
                 else:
-                    target = MEDIA_DIR / f"tts_{getattr(message, 'id', 'latest')}.mp3"
+                    target = MEDIA_DIR / f"tts_{message.chat_id}_{getattr(message, 'id', 'latest')}.mp3"
                     try:
                         from nexora.audio_tools import text_to_speech
                         await asyncio.to_thread(text_to_speech, args, target)
