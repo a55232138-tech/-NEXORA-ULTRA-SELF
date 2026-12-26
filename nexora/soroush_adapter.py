@@ -129,9 +129,11 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         if not raw.startswith(prefix):
             return
-        command = raw.split(" ", 1)[0].lower()
-        args = raw[len(command):].strip()
-        if command == f"{prefix}party".lower():
+        command_token = raw.split(" ", 1)[0]
+        command = "." + command_token[len(prefix):].lower()
+        args = raw[len(command_token):].strip()
+        canonical_raw = "." + raw[len(prefix):]
+        if command == ".party":
             return
 
         try:
@@ -188,7 +190,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             ".mdtable داده\n.diff قبل||بعد\n.lines متن\n.words متن\n.chars متن\n.redact متن\n"
                             ".quote متن\n.unquote متن\n.choose گزینه۱، گزینه۲\n.kvjson key=value\n.fingerprint متن")
             elif command in {".me", ".dialogs", ".profile", ".archive", ".unarchive"}:
-                response = await _account_command(client, message, raw)
+                response = await _account_command(client, message, canonical_raw)
             else:
                 response = dispatch(raw)
             if response:
