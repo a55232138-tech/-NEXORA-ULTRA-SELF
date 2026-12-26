@@ -31,7 +31,8 @@ def test_owner_can_schedule_and_cancel_one_group_message(monkeypatch):
 
     class Message:
         chat_id = 987
-        is_group = True
+        is_group = False
+        is_channel = True
         async def edit(self, text):
             replies.append(text)
         async def reply(self, text):
