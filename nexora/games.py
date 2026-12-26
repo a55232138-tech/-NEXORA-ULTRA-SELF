@@ -106,7 +106,7 @@ class GroupPartyGames:
             if verb == "top":
                 board = self.leaderboards.get(group_id, {})
                 rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
-                return "🏆 جدول امتیازهای گروه:\\n" + ("\\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
+                return "🏆 جدول امتیازهای گروه:\n" + ("\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
             if verb == "status":
                 if self.leaderboards.get(group_id):
                     return self.handle(group_id, user_id, "top")
