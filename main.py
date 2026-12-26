@@ -183,6 +183,7 @@ def make_registry():
         return speech_to_text(parts[0],parts[1]) or "گفتاری تشخیص داده نشد."
     registry.register(Command("tts",".tts متن|خروجی.mp3","تبدیل متن به گفتار (نیازمند اینترنت و ابزار اختیاری)",lambda a,_c:tts(a)))
     registry.register(Command("stt",".stt فایل.wav|مدل-Vosk","تبدیل گفتار به متن آفلاین",lambda a,_c:stt(a)))
+    registry.productivity_store = store
     return registry
 
 def main():
@@ -204,7 +205,7 @@ def main():
         from nexora.soroush_adapter import run_soroush
         run_soroush(config["spluspy"].get("session_name","nexora_ultra_session"),
                     config.get("prefix","."),lambda line:registry.dispatch(line,{"registry":registry},config.get("prefix",".")),
-                    config.get("timezone", "Asia/Tehran"))
+                    config.get("timezone", "Asia/Tehran"), registry.productivity_store)
         return
     if args.check:
         print("✅ تنظیمات و هسته سالم هستند.")
