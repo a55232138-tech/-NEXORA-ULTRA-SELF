@@ -61,12 +61,12 @@ def test_extra_commands_are_registered_and_work():
 
 
 def test_extra_text_and_party_helpers():
-    assert extra_tools.remove_blank_lines("a\\n\\n b ") == "a\\n b "
+    assert extra_tools.remove_blank_lines("a\n\n b ") == "a\n b "
     assert extra_tools.reverse_words("one two three") == "three two one"
     assert extra_tools.title_case("hello world") == "Hello World"
     assert extra_tools.sentence_case("hELLO WORLD") == "Hello world"
     assert extra_tools.initials("National Aeronautics Space") == "N A S"
-    assert extra_tools.repeat_text("ha", 3) == "ha\\nha\\nha"
+    assert extra_tools.repeat_text("ha", 3) == "ha\nha\nha"
     assert extra_tools.random_choice("red, blue") in {"red", "blue"}
     assert 5 <= extra_tools.random_integer("5 9") <= 9
     assert extra_tools.coin_flip() in {"شیر 🦁", "خط 👑"}
