@@ -16,7 +16,13 @@ class ProductivityStore:
                 created_at TEXT NOT NULL)""")
             db.execute("""CREATE TABLE IF NOT EXISTS reminders(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL,
-                due_at TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)""")
+                due_at TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+                chat_id INTEGER, notified INTEGER NOT NULL DEFAULT 0)""")
+            reminder_columns = {row[1] for row in db.execute("PRAGMA table_info(reminders)")}
+            if "chat_id" not in reminder_columns:
+                db.execute("ALTER TABLE reminders ADD COLUMN chat_id INTEGER")
+            if "notified" not in reminder_columns:
+                db.execute("ALTER TABLE reminders ADD COLUMN notified INTEGER NOT NULL DEFAULT 0")
             db.execute("""CREATE TABLE IF NOT EXISTS tasks(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL,
                 created_at TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)""")
@@ -74,15 +80,15 @@ class ProductivityStore:
             cur = db.execute("DELETE FROM notes WHERE id=?", (int(note_id),))
             return cur.rowcount > 0
 
-    def add_reminder(self, due_at: str, body: str) -> int:
+    def add_reminder(self, due_at: str, body: str, chat_id: int | None = None) -> int:
         due = datetime.fromisoformat(due_at)
         body = body.strip()
         if not body or len(body) > 1000:
             raise ValueError("reminder text must contain 1..1000 characters")
         with self._connect() as db:
             cur = db.execute(
-                "INSERT INTO reminders(body,due_at) VALUES(?,?)",
-                (body, due.isoformat(timespec="minutes")),
+                "INSERT INTO reminders(body,due_at,chat_id) VALUES(?,?,?)",
+                (body, due.isoformat(timespec="minutes"), chat_id),
             )
             return int(cur.lastrowid)
 
@@ -93,6 +99,29 @@ class ProductivityStore:
         sql += " ORDER BY due_at LIMIT ?"
         with self._connect() as db:
             return db.execute(sql, (self._bounded_limit(limit),)).fetchall()
+
+    def due_reminders(self, now: datetime | None = None):
+        current = now or datetime.now().astimezone()
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT id,due_at,body,chat_id FROM reminders WHERE done=0 AND notified=0 AND chat_id IS NOT NULL"
+            ).fetchall()
+        due = []
+        for row in rows:
+            due_at = datetime.fromisoformat(row[1])
+            if due_at.tzinfo is None:
+                due_at = due_at.replace(tzinfo=current.tzinfo)
+            if due_at <= current:
+                due.append(row)
+        return due
+
+    def mark_reminder_notified(self, reminder_id: int) -> bool:
+        with self._connect() as db:
+            cur = db.execute(
+                "UPDATE reminders SET notified=1 WHERE id=? AND done=0",
+                (int(reminder_id),),
+            )
+            return cur.rowcount > 0
 
     def complete_reminder(self, reminder_id: int) -> bool:
         with self._connect() as db:
