@@ -81,7 +81,7 @@ class GroupPartyGames:
                     ".party start quiz|math|word — شروع بازی\n"
                     ".party join — پیوستن\n"
                     ".party answer پاسخ — پاسخ دادن\n"
-                    ".party status — امتیازها\n.party stop — توقف (فقط سازنده)")
+                    ".party status — امتیازها\n.party top — جدول رتبه‌بندی\n.party stop — توقف (فقط سازنده)")
         if verb == "start":
             kind = value.lower()
             if kind not in {"quiz", "math", "word"}:
