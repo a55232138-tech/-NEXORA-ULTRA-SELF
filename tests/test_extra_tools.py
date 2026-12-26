@@ -1,0 +1,60 @@
+import pytest
+
+from nexora import extra_tools
+from nexora.core import build_registry
+
+
+def test_text_cleanup_and_line_tools():
+    assert extra_tools.normalize_whitespace("  سلام   دنیا\n") == "سلام دنیا"
+    assert extra_tools.dedupe_lines("a\na\nb\n") == "a\nb"
+    assert extra_tools.sort_lines("c\na\nb") == "a\nb\nc"
+    assert "سلام: 2" in extra_tools.word_frequency("سلام دنیا سلام")
+
+
+def test_slug_and_morse_roundtrip():
+    assert extra_tools.slugify("Hello, World!") == "hello-world"
+    assert extra_tools.morse_decode(extra_tools.morse_encode("SOS 42")) == "SOS 42"
+
+
+def test_binary_and_hex_roundtrip_utf8():
+    value = "سلام Nexora"
+    assert extra_tools.from_binary(extra_tools.to_binary(value)) == value
+    assert extra_tools.from_hex(extra_tools.to_hex(value)) == value
+    with pytest.raises(ValueError):
+        extra_tools.from_binary("101")
+
+
+def test_json_helpers():
+    source = '{"b": 2, "a": [1, 2]}'
+    assert '"a"' in extra_tools.pretty_json(source)
+    assert extra_tools.compact_json(source) == '{"b":2,"a":[1,2]}'
+    with pytest.raises(ValueError):
+        extra_tools.pretty_json("{bad")
+
+
+def test_extract_and_mask():
+    text = "https://example.com test@example.org +989121234567"
+    assert extra_tools.extract_urls(text) == ["https://example.com"]
+    assert extra_tools.extract_emails(text) == ["test@example.org"]
+    masked = extra_tools.mask_text(text)
+    assert "test@example.org" not in masked
+    assert "989121234567" not in masked
+
+
+def test_misc_utilities():
+    assert extra_tools.is_palindrome("A man, a plan, a canal: Panama")
+    assert extra_tools.acronym("National Aeronautics Space") == "NAS"
+    assert len(extra_tools.random_uuid()) == 36
+    assert len(extra_tools.secure_password(24)) == 24
+    with pytest.raises(ValueError):
+        extra_tools.secure_password(4)
+    assert 1 <= extra_tools.dice(6) <= 6
+
+
+def test_extra_commands_are_registered_and_work():
+    registry = build_registry()
+    context = {"registry": registry}
+    assert registry.dispatch(".slug Hello World", context) == "hello-world"
+    assert registry.dispatch(".morse SOS", context) == "... --- ..."
+    assert "jsonfmt" in registry.help_text()
+    assert registry.dispatch(".uuid", context)
