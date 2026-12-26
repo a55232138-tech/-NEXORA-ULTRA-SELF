@@ -62,6 +62,7 @@ def _panel(registry) -> str:
         "│ .profile نام|بیو  ویرایش پروفایل\n"
         "│ .archive شناسه  بایگانی گفتگو\n"
         "│ .unarchive شناسه  بازگردانی گفتگو\n"
+        "│ .qr متن  ساخت و ارسال QR\n"
         "│ .tts متن  تبدیل متن به ویس فارسی\n"
         "│ .react ❤️  واکنش به پیام فرمان\n"
         "│ .markread  علامت خواندن\n"
@@ -173,6 +174,23 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command == ".qr":
+                if not args:
+                    response = "روش: .qr متن یا لینک"
+                else:
+                    target = MEDIA_DIR / f"qr_{getattr(message, 'id', 'latest')}.png"
+                    try:
+                        from nexora.media_tools import create_qr
+                        await asyncio.to_thread(create_qr, args, target)
+                        await client.send_photo(message.chat_id, str(target), caption="QR ساخته‌شده توسط NEXORA")
+                        response = "✅ تصویر QR ارسال شد."
+                    except (RuntimeError, ValueError, OSError) as exc:
+                        response = f"❌ ساخت QR انجام نشد: {exc}"
+                    finally:
+                        try:
+                            target.unlink(missing_ok=True)
+                        except OSError:
+                            logging.exception("Could not remove temporary QR file")
             elif command == ".tts":
                 if not args:
                     response = "روش: .tts متن فارسی"
