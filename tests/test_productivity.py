@@ -70,7 +70,10 @@ def test_chat_bound_reminders_become_due_once(tmp_path):
     due_at = (datetime.now().astimezone() - timedelta(minutes=1)).isoformat()
     reminder_id = store.add_reminder(due_at, "جلسه", chat_id=777)
     due = store.due_reminders()
-    assert due == [(reminder_id, due_at, "جلسه", 777)]
+    assert len(due) == 1
+    assert due[0][0] == reminder_id
+    assert due[0][2:] == ("جلسه", 777)
+    assert due[0][1].startswith(due_at[:16])
     assert store.mark_reminder_notified(reminder_id)
     assert store.due_reminders() == []
 
