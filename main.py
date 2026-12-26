@@ -78,6 +78,56 @@ def make_registry():
             return "📋 همه کارها:\n"+("\n".join(f"#{i} [{'✓' if done else ' '}] {b}" for i,b,done in rows) or "کاری ثبت نشده.")
         return "روش: .task add متن | .task list | .task done شناسه | .task del شناسه | .task all"
     registry.register(Command("task",".task add متن | .task done شناسه | .task all","مدیریت فهرست کارها",lambda a,_c:tasks(a)))
+
+    def bookmarks(a):
+        action,_,value=a.partition(" ")
+        if action=="add":
+            parts=value.split("|",1)
+            if len(parts)!=2: return "روش: .bookmark add عنوان|https://example.com"
+            try: return f"🔖 نشانک #{store.add_bookmark(parts[0],parts[1])} ذخیره شد."
+            except ValueError: return "❌ عنوان یا نشانی http(s) معتبر نیست."
+        if action=="del":
+            try: ok=store.delete_bookmark(int(value.strip()))
+            except ValueError: return "روش: .bookmark del شناسه"
+            return "✅ نشانک حذف شد." if ok else "❌ شناسه پیدا نشد."
+        query=value if action=="find" else ""
+        rows=store.list_bookmarks(query)
+        return "🔖 نشانک‌ها:\\n"+("\\n".join(f"#{i} {title} — {url}" for i,title,url in rows) or "نشانکی پیدا نشد.")
+    registry.register(Command("bookmark",".bookmark add عنوان|URL | .bookmark list | .bookmark find عبارت | .bookmark del شناسه","مدیریت نشانک‌های محلی",lambda a,_c:bookmarks(a or "list")))
+
+    def snippets(a):
+        action,_,value=a.partition(" ")
+        if action=="set":
+            name,sep,body=value.partition("|")
+            if not sep: return "روش: .snippet set نام|متن"
+            try: store.set_snippet(name,body)
+            except ValueError: return "❌ نام یا متن قطعه نامعتبر است."
+            return "✅ قطعه متن ذخیره شد."
+        if action=="get":
+            body=store.get_snippet(value)
+            return body if body is not None else "❌ قطعه‌ای با این نام پیدا نشد."
+        if action=="del":
+            return "✅ قطعه حذف شد." if store.delete_snippet(value) else "❌ نام پیدا نشد."
+        rows=store.list_snippets()
+        return "📌 قطعه‌های ذخیره‌شده:\\n"+("\\n".join(name for name,_ in rows) or "قطعه‌ای ذخیره نشده.")
+    registry.register(Command("snippet",".snippet set نام|متن | .snippet get نام | .snippet list | .snippet del نام","مدیریت متن‌های آماده",lambda a,_c:snippets(a or "list")))
+
+    def habits(a):
+        action,_,value=a.partition(" ")
+        if action=="add":
+            try: return f"✅ عادت #{store.add_habit(value)} ثبت شد."
+            except ValueError: return "❌ نام عادت معتبر نیست."
+        if action=="done":
+            try: ok=store.check_habit(int(value.strip()))
+            except ValueError: return "روش: .habit done شناسه"
+            return "✅ عادت امروز ثبت شد." if ok else "❌ عادت پیدا نشد یا امروز قبلاً ثبت شده."
+        if action=="streak":
+            try: return f"🔥 تداوم فعلی: {store.habit_streak(int(value.strip()))} روز"
+            except ValueError: return "روش: .habit streak شناسه"
+        rows=store.list_habits()
+        return "🎯 عادت‌ها:\\n"+("\\n".join(f"#{i} {name}" for i,name in rows) or "عادتی ثبت نشده.")
+    registry.register(Command("habit",".habit add نام | .habit done شناسه | .habit streak شناسه | .habit list","پیگیری عادت‌های روزانه",lambda a,_c:habits(a or "list")))
+
     registry.register(Command("time",".time Asia/Tehran","ساعت منطقه زمانی",lambda a,_c:local_time(a or "Asia/Tehran")))
     registry.register(Command("digits",".digits 2026","تبدیل اعداد به فارسی",lambda a,_c:persian_digits(a)))
     def style(a):
