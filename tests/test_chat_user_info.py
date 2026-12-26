@@ -47,5 +47,5 @@ def test_chat_and_user_info_commands(monkeypatch):
         msg.raw_text = ".userinfo 123"
         await captured["handlers"][me_filter](None, msg)
     asyncio.run(scenario())
-    assert "گروه آزمایشی" in responses[0] and "۱۲" not in responses[0]
+    assert "گروه آزمایشی" in responses[0] and "اعضا: 12" in responses[0]
     assert "علی رضایی" in responses[1] and "@ali" in responses[1]
