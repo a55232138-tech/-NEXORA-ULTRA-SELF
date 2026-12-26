@@ -27,4 +27,4 @@ def test_poll_limits_options_and_group_isolation():
     assert "۲ تا ۸ گزینه" in polls.handle(3, 1, "create پرسش؟|فقط یک گزینه")
     polls.handle(4, 1, "create پرسش؟|الف|ب")
     assert "نظرسنجی فعالی" in polls.handle(4, 2, "create پرسش دوم؟|ج|د")
-    assert "نظرسنجی فعالی" in polls.handle(5, 2, "results") is False
+    assert "نظرسنجی فعالی وجود ندارد" in polls.handle(5, 2, "results")
