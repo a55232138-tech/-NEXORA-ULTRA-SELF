@@ -8,6 +8,7 @@ from typing import Callable
 from nexora.repeating import RepeatManager
 from nexora.games import GroupPartyGames
 from nexora.scheduling import ScheduledMessageManager
+from nexora.polls import GroupPollManager
 
 
 async def _account_command(client, message, raw: str):
@@ -84,6 +85,10 @@ def _panel(registry) -> str:
         "│ .party answer پاسخ  ثبت پاسخ\n"
         "│ .party status  امتیازها\n"
         "│ .party top  جدول رتبه‌بندی\n"
+        "│ .poll create پرسش|گزینه۱|گزینه۲  نظرسنجی\n"
+        "│ .poll vote شماره  ثبت رأی\n"
+        "│ .poll results  نتیجه\n"
+        "│ .poll close  بستن توسط سازنده\n"
         "│ .party stop  توقف توسط سازنده\n"
         "├─ 🔁 زمان‌بندی گروه\n"
         "│ .repeat 10|متن  تکرار هر ۱۰ دقیقه\n"
@@ -105,20 +110,23 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
     scheduler = ScheduledMessageManager(lambda chat_id, text: client.send_message(chat_id, text))
     party_games = GroupPartyGames()
+    polls = GroupPollManager()
 
     @client.on_message(filters.group)
     async def on_group_party_message(_client, message):
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
-        if command.lower() != f"{prefix}party".lower():
+        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower()}:
             return
         sender = (getattr(message, "sender_id", None)
                   or getattr(getattr(message, "from_user", None), "id", None)
                   or getattr(message, "user_id", None))
         if sender is None:
-            response = "❌ شناسه شرکت‌کننده از رویداد سروش دریافت نشد؛ بازی اجرا نشد."
-        else:
+            response = "❌ شناسه شرکت‌کننده از رویداد سروش دریافت نشد؛ فرمان اجرا نشد."
+        elif command.lower() == f"{prefix}party".lower():
             response = party_games.handle(message.chat_id, int(sender), args or "help")
+        else:
+            response = polls.handle(message.chat_id, int(sender), args or "help")
         try:
             await message.reply(response)
         except Exception:
@@ -133,7 +141,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         command = "." + command_token[len(prefix):].lower()
         args = raw[len(command_token):].strip()
         canonical_raw = "." + raw[len(prefix):]
-        if command == ".party":
+        if command in {".party", ".poll"}:
             return
 
         try:
