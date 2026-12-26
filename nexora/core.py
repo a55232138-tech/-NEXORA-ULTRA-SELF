@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import logging
 import operator
 import time
 from dataclasses import dataclass
@@ -34,7 +35,8 @@ class CommandRegistry:
         try:
             return command.handler(args.strip(), context)
         except Exception:
-            return "❌ اجرای فرمان با خطا روبه‌رو شد."
+            logging.exception("Command failed: %s", command.name)
+            return "❌ اجرای فرمان با خطا روبه‌رو شد؛ جزئیات در فایل لاگ ثبت شد."
 
     def help_text(self) -> str:
         rows = ["📚 راهنمای NEXORA ULTRA"]
