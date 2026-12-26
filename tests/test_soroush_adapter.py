@@ -164,3 +164,53 @@ def test_native_message_actions_are_wired(monkeypatch):
     assert ("read", True) in events
     assert ("pin", True) in events
     assert ("delete", True) in events
+
+
+
+def test_private_auto_reply_is_owner_controlled(monkeypatch):
+    captured = {}
+    class FakeClient:
+        def __init__(self, _session):
+            self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+            return decorator
+        def start(self):
+            pass
+        def run_until_disconnected(self):
+            pass
+
+    me_filter, private_filter = object(), object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=private_filter)
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    run_soroush("test-session", ".", lambda _raw: None)
+    responses = []
+
+    class OwnerMessage:
+        raw_text = ".afk الان در دسترس نیستم"
+        async def edit(self, text):
+            responses.append(text)
+        async def reply(self, text):
+            responses.append(text)
+
+    class Incoming:
+        out = False
+        sender_id = 777
+        async def reply(self, text):
+            responses.append(text)
+
+    async def scenario():
+        await captured["handlers"][me_filter](None, OwnerMessage())
+        await captured["handlers"][private_filter](None, Incoming())
+        await captured["handlers"][private_filter](None, Incoming())
+        assert responses.count("الان در دسترس نیستم") == 1
+        back = OwnerMessage()
+        back.raw_text = ".back"
+        await captured["handlers"][me_filter](None, back)
+        await captured["handlers"][private_filter](None, Incoming())
+        assert responses.count("الان در دسترس نیستم") == 1
+    asyncio.run(scenario())
