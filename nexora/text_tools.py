@@ -45,3 +45,41 @@ def decorate(text: str, style: str) -> str:
     if style not in styles:
         raise ValueError("style must be one of: " + ", ".join(styles))
     return styles[style](text)
+
+
+def text_stats(text: str) -> dict[str, int]:
+    return {
+        "characters": len(text),
+        "characters_no_spaces": sum(not ch.isspace() for ch in text),
+        "words": len(text.split()),
+        "lines": len(text.splitlines()) if text else 0,
+    }
+
+
+def url_encode(text: str) -> str:
+    from urllib.parse import quote
+    return quote(text, safe="")
+
+
+def url_decode(text: str) -> str:
+    from urllib.parse import unquote
+    return unquote(text)
+
+
+def base64_encode(text: str) -> str:
+    import base64
+    return base64.b64encode(text.encode("utf-8")).decode("ascii")
+
+
+def base64_decode(text: str) -> str:
+    import base64
+    try:
+        raw = base64.b64decode(text.encode("ascii"), validate=True)
+        return raw.decode("utf-8")
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError("invalid UTF-8 base64 input") from exc
+
+
+def sha256_text(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
