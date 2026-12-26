@@ -7,6 +7,8 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
+from nexora import extra_tools
+
 @dataclass(frozen=True)
 class Command:
     name: str
@@ -89,4 +91,31 @@ def build_registry() -> CommandRegistry:
     registry.register(Command("status", ".status", "وضعیت هسته", lambda _a, _c: "✅ هسته فعال است"))
     registry.register(Command("calc", ".calc 12*8", "ماشین‌حساب امن",
                               lambda a, _c: f"🧮 {safe_calculate(a)}"))
+
+    def add(name: str, usage: str, description: str, fn):
+        registry.register(Command(name, usage, description, lambda a, _c: fn(a)))
+
+    add("cleanws", ".cleanws متن", "یکنواخت‌سازی فاصله‌ها", extra_tools.normalize_whitespace)
+    add("dedupe", ".dedupe چند خط", "حذف خط‌های تکراری", extra_tools.dedupe_lines)
+    add("sortlines", ".sortlines چند خط", "مرتب‌سازی خط‌ها", extra_tools.sort_lines)
+    add("freq", ".freq متن", "فراوانی واژه‌ها", extra_tools.word_frequency)
+    add("slug", ".slug متن", "ساخت شناسه متنی URL-friendly", extra_tools.slugify)
+    add("morse", ".morse TEXT", "تبدیل متن انگلیسی به مورس", extra_tools.morse_encode)
+    add("unmorse", ".unmorse .- / -...", "تبدیل مورس به متن", extra_tools.morse_decode)
+    add("rot13", ".rot13 متن", "کدگذاری چرخشی ROT13", extra_tools.rot13)
+    add("bin", ".bin متن", "تبدیل UTF-8 به باینری", extra_tools.to_binary)
+    add("unbin", ".unbin 01000001", "تبدیل باینری به متن", extra_tools.from_binary)
+    add("hex", ".hex متن", "تبدیل UTF-8 به HEX", extra_tools.to_hex)
+    add("unhex", ".unhex HEX", "تبدیل HEX به متن", extra_tools.from_hex)
+    add("jsonfmt", ".jsonfmt JSON", "قالب‌بندی و مرتب‌سازی JSON", extra_tools.pretty_json)
+    add("jsonmin", ".jsonmin JSON", "فشرده‌سازی JSON", extra_tools.compact_json)
+    add("urls", ".urls متن", "استخراج لینک‌ها", lambda a: "\n".join(extra_tools.extract_urls(a)) or "لینکی پیدا نشد.")
+    add("emails", ".emails متن", "استخراج ایمیل‌ها", lambda a: "\n".join(extra_tools.extract_emails(a)) or "ایمیلی پیدا نشد.")
+    add("mask", ".mask متن", "پوشاندن ایمیل و شماره تلفن", extra_tools.mask_text)
+    add("palindrome", ".palindrome متن", "بررسی قرینه بودن متن", lambda a: "بله ✅" if extra_tools.is_palindrome(a) else "خیر ❌")
+    add("acronym", ".acronym عبارت", "ساخت سرواژه", extra_tools.acronym)
+    add("password", ".password [طول]", "ساخت رمز تصادفی امن", lambda a: extra_tools.secure_password(int(a) if a else 20))
+    add("uuid", ".uuid", "ساخت شناسه UUID", lambda _a: extra_tools.random_uuid())
+    add("dice", ".dice [وجه]", "تاس با تعداد وجه دلخواه", lambda a: f"🎲 {extra_tools.dice(int(a) if a else 6)}")
+    add("utc", ".utc", "زمان فعلی UTC", lambda _a: extra_tools.utc_timestamp())
     return registry
