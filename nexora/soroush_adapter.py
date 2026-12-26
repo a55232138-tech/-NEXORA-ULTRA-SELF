@@ -94,7 +94,7 @@ def _panel(registry) -> str:
         "│ .repeat 10|متن  تکرار هر ۱۰ دقیقه\n"
         "│ .repeat status  وضعیت\n"
         "│ .repeat stop  توقف\n"
-        "│ .schedule تاریخ|متن  ارسال یک‌باره زمان‌بندی‌شده\n"
+        "│ .schedule تاریخ|متن  زمان‌بندی پیام گروه/کانال\n"
         "│ .schedule status  وضعیت\n"
         "│ .schedule stop  لغو\n"
         "╰─ برای کپی، فرمان هر خط را انتخاب کن."
@@ -165,8 +165,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                                     f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
                                     f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
             elif command == ".schedule":
-                if not getattr(message, "is_group", False):
-                    response = "❌ زمان‌بندی پیام فقط داخل گروه فعال می‌شود."
+                if not getattr(message, "chat_id", None):
+                    response = "❌ شناسه مقصد گفتگو در رویداد موجود نیست."
                 elif args == "stop":
                     response = "🛑 پیام زمان‌بندی‌شده لغو شد." if scheduler.cancel(message.chat_id) else "پیام زمان‌بندی‌شده‌ای وجود ندارد."
                 elif args == "status":
