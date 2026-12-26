@@ -286,12 +286,12 @@ def sentence_case(text: str) -> str:
 
 
 def camel_case(text: str) -> str:
-    words = re.findall(r"[^\\W_]+", text.casefold(), flags=re.UNICODE)
+    words = re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE)
     return (words[0] if words else "") + "".join(w[:1].upper() + w[1:] for w in words[1:])
 
 
 def snake_case(text: str) -> str:
-    words = re.findall(r"[^\\W_]+", text.casefold(), flags=re.UNICODE)
+    words = re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE)
     return "_".join(words)
 
 
@@ -312,13 +312,13 @@ def reverse_words(text: str) -> str:
 
 
 def sort_words(text: str, reverse: bool = False) -> str:
-    words = re.findall(r"[^\\W_]+", text, flags=re.UNICODE)
+    words = re.findall(r"[^\W_]+", text, flags=re.UNICODE)
     return " ".join(sorted(words, key=str.casefold, reverse=reverse))
 
 
 def unique_words(text: str) -> str:
     seen, result = set(), []
-    for word in re.findall(r"[^\\W_]+", text, flags=re.UNICODE):
+    for word in re.findall(r"[^\W_]+", text, flags=re.UNICODE):
         key = word.casefold()
         if key not in seen:
             seen.add(key)
@@ -349,9 +349,14 @@ def strip_html(text: str) -> str:
 
 def url_domain(url: str) -> str:
     parsed = urlparse(url if "://" in url else "https://" + url)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+    host = parsed.hostname
+    if (parsed.scheme not in {"http", "https"} or not host
+            or any(ch.isspace() for ch in host)
+            or not re.fullmatch(r"[A-Za-z0-9.-]+", host)
+            or host.startswith(".") or host.endswith(".")
+            or ".." in host):
         raise ValueError("آدرس معتبر نیست.")
-    return parsed.hostname.lower()
+    return host.lower()
 
 
 def is_valid_url(value: str) -> bool:
@@ -387,7 +392,7 @@ def count_lines(text: str) -> int:
 
 
 def count_words(text: str) -> int:
-    return len(re.findall(r"[^\\W_]+", text, flags=re.UNICODE))
+    return len(re.findall(r"[^\W_]+", text, flags=re.UNICODE))
 
 
 def count_characters(text: str) -> int:
