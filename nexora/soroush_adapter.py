@@ -121,6 +121,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             return
         command = raw.split(" ", 1)[0].lower()
         args = raw[len(command):].strip()
+        if command == f"{prefix}party".lower():
+            return
 
         try:
             if command == ".repeat":
