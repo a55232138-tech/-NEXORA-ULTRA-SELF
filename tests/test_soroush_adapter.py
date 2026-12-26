@@ -185,7 +185,7 @@ def test_private_auto_reply_is_owner_controlled(monkeypatch):
     me_filter, private_filter = object(), object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=private_filter)
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=private_filter, new_chat_members=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _raw: None)
     responses = []
