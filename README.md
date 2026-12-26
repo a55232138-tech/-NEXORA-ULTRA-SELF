@@ -247,3 +247,5 @@ python main.py --check
 python main.py --connect
 ```
 در `config.json` مقدار `spluspy.enabled` را به `true` تغییر بده و نشست را با نام دلخواه تنظیم کن. برای قابلیت‌های اختیاری رسانه و صدا، به‌ترتیب فایل‌های `requirements-media.txt` و `requirements-audio.txt` را نصب کن.
+
+- `.readall` علامت‌گذاری کل تاریخچه گفتگوی فعلی به‌عنوان خوانده‌شده
