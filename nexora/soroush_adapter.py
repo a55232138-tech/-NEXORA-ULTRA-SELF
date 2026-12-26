@@ -61,6 +61,10 @@ def _panel(registry) -> str:
         "│ .style bold متن  استایل متن\n"
         "│ .b64enc متن  کدگذاری\n"
         "│ .sha256 متن  هش متن\n"
+        "│ .jsonfmt JSON  قالب‌بندی JSON\n"
+        "│ .morse TEXT  تبدیل مورس\n"
+        "│ .password  ساخت رمز امن\n"
+        "│ .slug متن  شناسه URL\n"
         "├─ 🗂 مدیریت شخصی\n"
         "│ .note متن  ذخیره یادداشت\n"
         "│ .task add متن  ثبت کار\n"
@@ -114,9 +118,12 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command in {".panel", ".menu"}:
                 response = _panel(None)
             elif command == ".tools":
-                response = ("🧰 ابزارهای متن:\n.count متن\n.reverse متن\n.clean متن\n"
-                            ".style bold متن\n.urlenc متن\n.urldec متن\n"
-                            ".b64enc متن\n.b64dec متن\n.sha256 متن")
+                response = ("🧰 ابزارهای متن و داده:\n.count متن\n.reverse متن\n.clean متن\n"
+                            ".style bold متن\n.urlenc متن\n.urldec متن\n.b64enc متن\n.b64dec متن\n.sha256 متن\n"
+                            ".cleanws متن\n.dedupe چندخط\n.sortlines چندخط\n.freq متن\n.slug متن\n"
+                            ".morse TEXT\n.unmorse کد\n.rot13 متن\n.bin متن\n.unbin کد\n.hex متن\n.unhex کد\n"
+                            ".jsonfmt JSON\n.jsonmin JSON\n.urls متن\n.emails متن\n.mask متن\n.palindrome متن\n"
+                            ".acronym عبارت\n.password [طول]\n.uuid\n.dice [وجه]\n.utc")
             elif command in {".me", ".dialogs", ".profile", ".archive", ".unarchive"}:
                 response = await _account_command(client, message, raw)
             else:
