@@ -67,6 +67,9 @@ def _panel(registry) -> str:
         "│ .welcome off  خاموش کردن\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
+        "│ .username نام  تغییر نام کاربری\n"
+        "│ .join لینک  پیوستن به گروه/کانال\n"
+        "│ .leave [شناسه]  خروج از گفتگو\n"
         "│ .chatinfo  اطلاعات گفتگو\n"
         "│ .userinfo شناسه  اطلاعات عمومی کاربر\n"
         "│ .mute شناسه دقیقه  سکوت موقت عضو گروه\n"
@@ -342,6 +345,22 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command == ".pin":
                 await message.pin()
                 response = "📌 پیام سنجاق شد."
+            elif command == ".username":
+                if not args:
+                    response = "روش: .username نام-کاربری"
+                else:
+                    await client.update_username(args.lstrip("@"))
+                    response = "✅ نام کاربری به‌روزرسانی شد."
+            elif command == ".join":
+                if not args:
+                    response = "روش: .join لینک-دعوت یا نام-گروه"
+                else:
+                    joined = await client.join_chat(args)
+                    response = f"✅ درخواست پیوستن انجام شد: {getattr(joined, 'title', args)}"
+            elif command == ".leave":
+                target = int(args) if args.isdigit() else message.chat_id
+                await client.leave_chat(target)
+                response = "👋 خروج از گفتگو انجام شد."
             elif command == ".chatinfo":
                 chat = await client.get_chat(message.chat_id)
                 title = getattr(chat, "title", None) or getattr(chat, "name", None) or "گفتگو"
