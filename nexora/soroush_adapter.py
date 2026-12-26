@@ -14,6 +14,7 @@ from nexora.polls import GroupPollManager
 from nexora.autoreply import AutoReplyManager
 from nexora.welcome import GroupWelcomeManager
 from nexora.profile_clock import ProfileClockManager
+from nexora.reminder_service import ReminderNotifier
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -140,7 +141,7 @@ def _panel(registry) -> str:
         "╰─ برای کپی، فرمان هر خط را انتخاب کن."
     )
 
-def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None], timezone_name: str = "Asia/Tehran") -> None:
+def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None], timezone_name: str = "Asia/Tehran", productivity_store=None) -> None:
     try:
         from spluspy import SoroushClient, filters
     except ImportError as exc:
@@ -154,6 +155,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     auto_reply = AutoReplyManager()
     welcome = GroupWelcomeManager()
     profile_clock = ProfileClockManager()
+    reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
+                         if productivity_store is not None else None)
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
@@ -210,8 +213,26 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         if command in {".party", ".poll"}:
             return
 
+        if reminder_notifier is not None:
+            reminder_notifier.start()
+
         try:
-            if command == ".repeat":
+            if command == ".remind":
+                if productivity_store is None:
+                    response = "❌ ذخیره‌ساز یادآورها در دسترس نیست."
+                elif args.startswith("done "):
+                    response = dispatch(raw)
+                else:
+                    due_text, sep, body = args.partition(" ")
+                    if not sep or not body.strip():
+                        response = "روش: .remind YYYY-MM-DDTHH:MM متن"
+                    else:
+                        try:
+                            reminder_id = productivity_store.add_reminder(due_text, body, chat_id=message.chat_id)
+                            response = f"⏰ یادآور #{reminder_id} در همین گفتگو ثبت شد."
+                        except ValueError:
+                            response = "❌ تاریخ نامعتبر است؛ قالب YYYY-MM-DDTHH:MM را استفاده کن."
+
                 if not getattr(message, "is_group", False):
                     response = "❌ زمان‌بندی تکرار فقط داخل گروه فعال می‌شود."
                 elif args == "stop":
@@ -503,3 +524,5 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         repeat.stop_all()
         scheduler.stop_all()
         profile_clock.stop()
+        if reminder_notifier is not None:
+            reminder_notifier.stop()
