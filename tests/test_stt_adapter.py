@@ -59,4 +59,4 @@ def test_stt_command_transcribes_replied_wav_and_cleans_file(monkeypatch, tmp_pa
     asyncio.run(captured["handlers"][me_filter](None, Message()))
     assert calls == [(b"wav-data", "vosk-fa")]
     assert "سلام، صدای شما" in replies[-1]
-    assert not (tmp_path / "stt_91.wav").exists()
+    assert not (tmp_path / "stt_1234_91.wav").exists()
