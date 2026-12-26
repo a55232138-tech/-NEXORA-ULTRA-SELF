@@ -141,7 +141,12 @@ def main():
     parser.add_argument("--connect",action="store_true",help="اتصال به حساب سروش پلاس")
     args=parser.parse_args()
     config=load_config()
-    logging.basicConfig(level=getattr(logging,config.get("log_level","INFO").upper(),logging.INFO))
+    logging.basicConfig(
+        level=getattr(logging, config.get("log_level", "INFO").upper(), logging.INFO),
+        filename=str(ROOT / "nexora.log"),
+        encoding="utf-8",
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
     registry=make_registry()
     if args.connect:
         if not config.get("spluspy",{}).get("enabled",False):
