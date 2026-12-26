@@ -162,3 +162,115 @@ def dice(sides: int = 6) -> int:
 
 def utc_timestamp() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def wrap_text(text: str, width: int = 60) -> str:
+    import textwrap
+    if not 10 <= width <= 200:
+        raise ValueError("عرض باید بین ۱۰ تا ۲۰۰ باشد.")
+    return "\\n".join(textwrap.fill(line, width=width) for line in text.splitlines())
+
+
+def remove_blank_lines(text: str) -> str:
+    return "\\n".join(line for line in text.splitlines() if line.strip())
+
+
+def reverse_words(text: str) -> str:
+    return " ".join(text.split()[::-1])
+
+
+def title_case(text: str) -> str:
+    return text.title()
+
+
+def sentence_case(text: str) -> str:
+    value = text.strip().lower()
+    return value[:1].upper() + value[1:] if value else value
+
+
+def count_characters(text: str) -> str:
+    from collections import Counter
+    counts = Counter(ch for ch in text if not ch.isspace())
+    return "\\n".join(f"{ch}: {count}" for ch, count in counts.most_common(30))
+
+
+def initials(text: str) -> str:
+    return " ".join(word[:1].upper() for word in text.split())
+
+
+def repeat_text(text: str, count: int = 2) -> str:
+    if not 1 <= count <= 20:
+        raise ValueError("تعداد باید بین ۱ تا ۲۰ باشد.")
+    if len(text) * count > 4000:
+        raise ValueError("خروجی بیشتر از ۴۰۰۰ نویسه می‌شود.")
+    return "\\n".join([text] * count)
+
+
+def random_choice(text: str) -> str:
+    import random
+    choices = [item.strip() for item in re.split(r"[,،|\\n]", text) if item.strip()]
+    if len(choices) < 2:
+        raise ValueError("حداقل دو گزینه را با ویرگول جدا کن.")
+    return random.choice(choices)
+
+
+def random_integer(text: str) -> int:
+    import random
+    parts = text.split()
+    if len(parts) != 2:
+        raise ValueError("دو عدد حداقل و حداکثر وارد کن.")
+    low, high = map(int, parts)
+    if low > high or high - low > 10**9:
+        raise ValueError("بازه نامعتبر است.")
+    return random.randint(low, high)
+
+
+def coin_flip() -> str:
+    import secrets
+    return secrets.choice(["شیر 🦁", "خط 👑"])
+
+
+def eight_ball() -> str:
+    import secrets
+    return secrets.choice([
+        "قطعاً بله ✅", "احتمالاً بله 🙂", "نشانه‌ها مثبت‌اند ✨",
+        "فعلاً مشخص نیست 🤔", "دوباره بعداً بپرس ⏳", "احتمالاً نه 🙃",
+        "بهتر است رویش حساب نکنی ❌",
+    ])
+
+
+def scramble_word(text: str) -> str:
+    import random
+    value = text.strip()
+    if len(value) < 3:
+        raise ValueError("کلمه باید حداقل سه حرف داشته باشد.")
+    chars = list(value)
+    for _ in range(10):
+        random.shuffle(chars)
+        result = "".join(chars)
+        if result != value:
+            return result
+    return "".join(reversed(value))
+
+
+def word_count_lines(text: str) -> str:
+    lines = text.splitlines()
+    words = re.findall(r"[^\\W_]+", text, flags=re.UNICODE)
+    return f"خطوط: {len(lines)} | واژه‌ها: {len(words)} | پاراگراف‌های غیرخالی: {sum(bool(x.strip()) for x in lines)}"
+
+
+def strip_punctuation(text: str) -> str:
+    import unicodedata
+    return "".join(ch for ch in text if not unicodedata.category(ch).startswith("P"))
+
+
+def alternating_case(text: str) -> str:
+    index = 0
+    out = []
+    for ch in text:
+        if ch.isalpha():
+            out.append(ch.upper() if index % 2 == 0 else ch.lower())
+            index += 1
+        else:
+            out.append(ch)
+    return "".join(out)
