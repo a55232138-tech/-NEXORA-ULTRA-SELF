@@ -172,3 +172,5 @@ python main.py --connect
 - `.tts متن فارسی` تولید صدای فارسی و ارسال به‌صورت پیام صوتی؛ نیازمند `pip install -r requirements-audio.txt`
 - `.qr متن یا لینک` ساخت QR و ارسال تصویر؛ نیازمند `pip install -r requirements-media.txt`
 فایل‌های موقت پس از ارسال پاک می‌شوند. TTS برای ساخت صدا به اینترنت نیاز دارد.
+
+- `.ocr fas` استخراج متن فارسی از عکسی که به آن پاسخ داده‌ای؛ نیازمند `pip install -r requirements-media.txt` و نصب موتور Tesseract به‌همراه زبان `fas` روی دستگاه.
