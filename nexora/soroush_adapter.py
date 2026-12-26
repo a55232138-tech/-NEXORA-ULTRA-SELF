@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -64,6 +64,9 @@ def _panel(registry) -> str:
         "│ .afkstatus  وضعیت پاسخ خودکار\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
+        "│ .mute شناسه دقیقه  سکوت موقت عضو گروه\n"
+        "│ .unmute شناسه  رفع سکوت عضو\n"
+        "│ .kick شناسه  اخراج عضو گروه\n"
         "│ .block شناسه  مسدودسازی یک کاربر\n"
         "│ .unblock شناسه  رفع مسدودیت یک کاربر\n"
         "│ .profile نام|بیو  ویرایش پروفایل\n"
@@ -296,6 +299,27 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command == ".pin":
                 await message.pin()
                 response = "📌 پیام سنجاق شد."
+            elif command in {".mute", ".unmute", ".kick"}:
+                if not getattr(message, "is_group", False):
+                    response = "❌ مدیریت اعضا فقط در گروه انجام می‌شود."
+                else:
+                    parts = args.split()
+                    if not parts or not parts[0].isdigit():
+                        response = f"روش: {command} شناسه-کاربر" + (" دقیقه" if command == ".mute" else "")
+                    elif command == ".mute":
+                        minutes = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 60
+                        if not 1 <= minutes <= 10080:
+                            response = "مدت سکوت باید بین ۱ تا ۱۰۰۸۰ دقیقه باشد."
+                        else:
+                            until = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+                            await client.edit_permissions(message.chat_id, int(parts[0]), until_date=until, send_messages=False)
+                            response = f"🔇 کاربر برای {minutes} دقیقه محدود شد."
+                    elif command == ".unmute":
+                        await client.edit_permissions(message.chat_id, int(parts[0]), send_messages=True)
+                        response = "🔊 محدودیت ارسال پیام برداشته شد."
+                    else:
+                        await client.kick_participant(message.chat_id, int(parts[0]))
+                        response = "👢 کاربر از گروه اخراج شد."
             elif command == ".block":
                 if not args.isdigit():
                     response = "روش: .block شناسه-کاربر"
