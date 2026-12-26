@@ -81,6 +81,8 @@ def _panel(registry) -> str:
         "│ .mute شناسه دقیقه  سکوت موقت عضو گروه\n"
         "│ .unmute شناسه  رفع سکوت عضو\n"
         "│ .kick شناسه  اخراج عضو گروه\n"
+        "│ .promote شناسه  ارتقای عضو به مدیر\n"
+        "│ .demote شناسه  لغو مدیریت عضو\n"
         "│ .block شناسه  مسدودسازی یک کاربر\n"
         "│ .unblock شناسه  رفع مسدودیت یک کاربر\n"
         "│ .profile نام|بیو  ویرایش پروفایل\n"
@@ -420,6 +422,14 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         full_name = " ".join(filter(None, [getattr(user, "first_name", ""), getattr(user, "last_name", "")]))
                         username = getattr(user, "username", None)
                         response = f"👤 {full_name or 'بدون نام'}\\nشناسه: {getattr(user, 'id', args)}" + (f"\\nنام کاربری: @{username}" if username else "")
+            elif command in {".promote", ".demote"}:
+                if not getattr(message, "is_group", False):
+                    response = "❌ مدیریت مدیران فقط داخل گروه انجام می‌شود."
+                elif not args.isdigit():
+                    response = f"روش: {command} شناسه-کاربر"
+                else:
+                    await client.edit_admin(message.chat_id, int(args), is_admin=(command == ".promote"))
+                    response = "⭐ کاربر مدیر شد." if command == ".promote" else "مدیریت کاربر برداشته شد."
             elif command in {".mute", ".unmute", ".kick"}:
                 if not getattr(message, "is_group", False):
                     response = "❌ مدیریت اعضا فقط در گروه انجام می‌شود."
