@@ -13,6 +13,7 @@ from nexora.scheduling import ScheduledMessageManager
 from nexora.polls import GroupPollManager
 from nexora.autoreply import AutoReplyManager
 from nexora.welcome import GroupWelcomeManager
+from nexora.profile_clock import ProfileClockManager
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -65,6 +66,10 @@ def _panel(registry) -> str:
         "│ .afkstatus  وضعیت پاسخ خودکار\n"
         "│ .welcome متن  تنظیم خوش‌آمدگویی گروه\n"
         "│ .welcome off  خاموش کردن\n"
+        "│ .clock name|پیشوند  ساعت نام پروفایل\n"
+        "│ .clock bio|پیشوند  ساعت بیو\n"
+        "│ .clock status  وضعیت ساعت\n"
+        "│ .clock off  خاموش کردن\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
         "│ .username نام  تغییر نام کاربری\n"
@@ -135,7 +140,7 @@ def _panel(registry) -> str:
         "╰─ برای کپی، فرمان هر خط را انتخاب کن."
     )
 
-def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None]) -> None:
+def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None], timezone_name: str = "Asia/Tehran") -> None:
     try:
         from spluspy import SoroushClient, filters
     except ImportError as exc:
@@ -148,6 +153,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     polls = GroupPollManager()
     auto_reply = AutoReplyManager()
     welcome = GroupWelcomeManager()
+    profile_clock = ProfileClockManager()
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
@@ -309,6 +315,20 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             target.unlink(missing_ok=True)
                         except OSError:
                             logging.exception("Could not remove temporary TTS file")
+            elif command == ".clock":
+                if args.lower() == "off":
+                    response = "🕒 ساعت پروفایل خاموش شد." if profile_clock.stop() else "ساعت پروفایل از قبل خاموش بود."
+                elif args.lower() == "status":
+                    response = "🕒 " + profile_clock.status()
+                elif args.lower() == "preview":
+                    response = "پیش‌نمایش: " + profile_clock.render("", timezone_name)
+                else:
+                    field, sep, clock_prefix = args.partition("|")
+                    try:
+                        profile_clock.start(client, field.strip(), clock_prefix.strip() if sep else "", timezone_name)
+                        response = f"✅ ساعت پروفایل روی {field.strip()} فعال شد."
+                    except ValueError as exc:
+                        response = f"❌ {exc}\\nروش: .clock name|پیشوند یا .clock bio|پیشوند"
             elif command == ".welcome":
                 if not getattr(message, "is_group", False):
                     response = "❌ تنظیم خوش‌آمدگویی فقط داخل گروه انجام می‌شود."
@@ -482,3 +502,4 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     finally:
         repeat.stop_all()
         scheduler.stop_all()
+        profile_clock.stop()
