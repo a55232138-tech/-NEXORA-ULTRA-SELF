@@ -12,3 +12,11 @@ def test_group_welcome_configuration_isolated_per_group():
     assert not welcome.disable(10)
     with pytest.raises(ValueError):
         welcome.set(10, "")
+
+
+def test_group_goodbye_configuration():
+    welcome = GroupWelcomeManager()
+    welcome.set_goodbye(5, "خدانگهدار!")
+    assert welcome.get_goodbye(5) == "خدانگهدار!"
+    assert welcome.get_goodbye(6) is None
+    assert welcome.disable_goodbye(5)
