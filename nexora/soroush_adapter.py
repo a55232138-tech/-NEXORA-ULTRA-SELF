@@ -1,7 +1,10 @@
-"""SplusPy adapter. Account-management commands run only from the owner's messages."""
+"""SplusPy adapter. Account commands are restricted to the owner's outgoing messages."""
 from __future__ import annotations
 
+import logging
 from typing import Callable
+
+from nexora.repeating import RepeatManager
 
 
 async def _account_command(client, message, raw: str):
@@ -18,8 +21,7 @@ async def _account_command(client, message, raw: str):
             title = (getattr(entity, "title", None) or
                      " ".join(filter(None, [getattr(entity, "first_name", None),
                                              getattr(entity, "last_name", None)])) or "بدون عنوان")
-            peer_id = getattr(entity, "id", "؟")
-            rows.append(f"{peer_id} — {title}")
+            rows.append(f"{getattr(entity, 'id', '؟')} — {title}")
         return "💬 گفتگوهای اخیر:\n" + ("\n".join(rows) if rows else "گفتگویی پیدا نشد.")
     if command == ".profile":
         parts = args.split("|", 1)
@@ -38,6 +40,21 @@ async def _account_command(client, message, raw: str):
     return None
 
 
+def _panel(registry) -> str:
+    return (
+        "╭─ ⚡ NEXORA ULTRA | پنل اصلی\n"
+        "├─ وضعیت: متصل به سروش‌پلاس\n"
+        "├─ راهنما: .help\n"
+        "├─ ابزارها: .tools\n"
+        "├─ بازی‌ها: .games\n"
+        "├─ تکرار متن در همین گروه: .repeat 10|متن\n"
+        "├─ توقف تکرار: .repeat stop\n"
+        "├─ وضعیت تکرار: .repeat status\n"
+        "├─ ویرایش پروفایل: .profile نام|بیو\n"
+        "╰─ فرمان‌ها با نقطه شروع می‌شوند."
+    )
+
+
 def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None]) -> None:
     try:
         from spluspy import SoroushClient, filters
@@ -45,6 +62,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         raise RuntimeError("SPlusPy نصب نیست؛ ابتدا pip install -r requirements.txt را اجرا کن.") from exc
 
     client = SoroushClient(session_name)
+    repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
 
     @client.on_message(filters.me)
     async def on_own_message(_client, message):
@@ -52,15 +70,48 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         if not raw.startswith(prefix):
             return
         command = raw.split(" ", 1)[0].lower()
-        if command in {".me", ".dialogs", ".profile", ".archive", ".unarchive"}:
-            response = await _account_command(client, message, raw)
-        else:
-            response = dispatch(raw)
-        if response:
-            await message.reply(response)
+        args = raw[len(command):].strip()
 
-    # SplusPy documents start() as the interactive auth/connect entry point.
-    # Register handlers first, then start the client before entering its loop.
+        try:
+            if command == ".repeat":
+                if not getattr(message, "is_group", False):
+                    response = "❌ زمان‌بندی تکرار فقط داخل گروه فعال می‌شود."
+                elif args == "stop":
+                    response = "🛑 تکرار این گروه متوقف شد." if repeat.stop(message.chat_id) else "تکراری برای این گروه فعال نیست."
+                elif args == "status":
+                    job = repeat.status(message.chat_id)
+                    response = (f"🔁 فعال | هر {job.interval_seconds // 60} دقیقه | "
+                                f"{job.sent}/{repeat.MAX_SENDS} ارسال انجام شده\nمتن: {job.text}"
+                                if job else "تکراری برای این گروه فعال نیست.")
+                else:
+                    minutes_text, sep, body = args.partition("|")
+                    if not sep or not minutes_text.strip().isdigit():
+                        response = "روش: .repeat 10|متن موردنظر (حداقل ۵ دقیقه)\nتوقف: .repeat stop"
+                    else:
+                        job = repeat.start(message.chat_id, int(minutes_text.strip()), body)
+                        response = (f"✅ زمان‌بندی همین گروه ثبت شد.\n"
+                                    f"فاصله: هر {job.interval_seconds // 60} دقیقه\n"
+                                    f"حداکثر: {repeat.MAX_SENDS} ارسال؛ توقف: .repeat stop")
+            elif command in {".panel", ".menu"}:
+                response = _panel(None)
+            elif command == ".tools":
+                response = ("🧰 ابزارهای متن:\n.count متن\n.reverse متن\n.clean متن\n"
+                            ".style bold متن\n.urlenc متن\n.urldec متن\n"
+                            ".b64enc متن\n.b64dec متن\n.sha256 متن")
+            elif command in {".me", ".dialogs", ".profile", ".archive", ".unarchive"}:
+                response = await _account_command(client, message, raw)
+            else:
+                response = dispatch(raw)
+            if response:
+                # Replace the command in place so the chat does not retain both messages.
+                await message.edit(response)
+        except Exception:
+            logging.exception("Soroush command failed: %s", command)
+            try:
+                await message.edit("❌ اجرای فرمان ناموفق بود؛ جزئیات در nexora.log ثبت شد.")
+            except Exception:
+                logging.exception("Could not edit command message")
+
     print("اتصال NEXORA به سروش‌پلاس در حال اجراست.")
     client.start()
     client.run_until_disconnected()
