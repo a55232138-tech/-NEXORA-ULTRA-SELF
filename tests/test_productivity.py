@@ -62,3 +62,25 @@ def test_bookmarks_snippets_and_habits_persist(tmp_path):
     assert store.habit_streak(habit_id) == 1
     reopened = ProductivityStore(db_path)
     assert reopened.list_habits() == [(habit_id, "مطالعه")]
+
+
+def test_chat_bound_reminders_become_due_once(tmp_path):
+    from datetime import datetime, timedelta
+    store = ProductivityStore(tmp_path / "reminders.db")
+    due_at = (datetime.now().astimezone() - timedelta(minutes=1)).isoformat()
+    reminder_id = store.add_reminder(due_at, "جلسه", chat_id=777)
+    due = store.due_reminders()
+    assert due == [(reminder_id, due_at, "جلسه", 777)]
+    assert store.mark_reminder_notified(reminder_id)
+    assert store.due_reminders() == []
+
+
+def test_reminder_schema_migrates_existing_database(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE reminders(id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL, due_at TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)")
+    store = ProductivityStore(path)
+    columns = {row[1] for row in sqlite3.connect(path).execute("PRAGMA table_info(reminders)")}
+    assert {"chat_id", "notified"} <= columns
+    assert store.add_reminder("2027-01-01T10:00", "تست", chat_id=1) > 0
