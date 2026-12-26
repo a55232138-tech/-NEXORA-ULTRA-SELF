@@ -108,7 +108,9 @@ class GroupPartyGames:
                 rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
                 return "🏆 جدول امتیازهای گروه:\\n" + ("\\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
             if verb == "status":
-                return self.handle(group_id, user_id, "top")
+                if self.leaderboards.get(group_id):
+                    return self.handle(group_id, user_id, "top")
+                return "بازی فعالی نیست؛ برای شروع .party start quiz را بزن."
             return "بازی فعالی نیست؛ برای شروع .party start quiz را بزن."
         if verb == "join":
             session["players"].add(user_id)
