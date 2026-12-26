@@ -404,11 +404,11 @@ def redact_digits(text: str) -> str:
 
 
 def quote_lines(text: str, prefix: str = "> ") -> str:
-    return "\\n".join(prefix + line for line in text.splitlines())
+    return "\n".join(prefix + line for line in text.splitlines())
 
 
 def unquote_lines(text: str) -> str:
-    return "\\n".join(re.sub(r"^\\s*>\\s?", "", line) for line in text.splitlines())
+    return "\n".join(re.sub(r"^\\s*>\\s?", "", line) for line in text.splitlines())
 
 
 def random_choice(text: str) -> str:
