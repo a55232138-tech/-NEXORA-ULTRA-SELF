@@ -48,3 +48,80 @@ class TicTacToe:
             return self.render()+"\n🤝 مساوی!"
         self.turn="O" if self.turn=="X" else "X"
         return self.render()+f"\nنوبت {self.turn}"
+
+
+class GroupPartyGames:
+    """Opt-in, per-group multiplayer mini-games with simple score tracking."""
+    QUIZ = (
+        ("پایتخت ژاپن کدام شهر است؟", ("توکیو", "tokyo")),
+        ("حاصل ۹ ضربدر ۷ چند است؟", ("63", "۶۳")),
+        ("بزرگ‌ترین سیاره منظومه شمسی؟", ("مشتری", "jupiter")),
+        ("آب در فشار معمولی در چند درجه سانتی‌گراد می‌جوشد؟", ("100", "۱۰۰", "صد")),
+    )
+    WORDS = (("کتابخانه", "جایی برای نگهداری و امانت کتاب"), ("باران", "از ابرها می‌بارد"), ("آفتاب", "روشنایی روز"))
+
+    def __init__(self):
+        self.sessions = {}
+
+    def handle(self, group_id: int, user_id: int, action: str) -> str:
+        action = action.strip()
+        parts = action.split(maxsplit=1)
+        verb = parts[0].lower() if parts else "help"
+        value = parts[1].strip() if len(parts) > 1 else ""
+        session = self.sessions.get(group_id)
+
+        if verb == "help":
+            return ("🎮 بازی گروهی با شرکت داوطلبانه:\n"
+                    ".party start quiz|math|word — شروع بازی\n"
+                    ".party join — پیوستن\n"
+                    ".party answer پاسخ — پاسخ دادن\n"
+                    ".party status — امتیازها\n.party stop — توقف (فقط سازنده)")
+        if verb == "start":
+            kind = value.lower()
+            if kind not in {"quiz", "math", "word"}:
+                return "نوع بازی: quiz یا math یا word"
+            if session:
+                return "در این گروه یک بازی فعال است؛ ابتدا تمام یا متوقفش کنید."
+            if kind == "quiz":
+                question, answers = random.choice(self.QUIZ)
+                data = {"question": question, "answers": tuple(a.casefold() for a in answers)}
+            elif kind == "math":
+                a, b = random.randint(2, 20), random.randint(2, 12)
+                data = {"question": f"{a} × {b} چند می‌شود؟", "answers": (str(a*b),)}
+            else:
+                word, hint = random.choice(self.WORDS)
+                data = {"question": f"کلمه چند حرفی: {len(word)} حرف\nراهنما: {hint}", "answers": (word.casefold(),)}
+            self.sessions[group_id] = {
+                "kind": kind, "owner": user_id, "players": {user_id},
+                "scores": {}, "question": data["question"], "answers": data["answers"],
+            }
+            return f"🎯 بازی {kind} شروع شد!\n{data['question']}\nبرای شرکت .party join و سپس .party answer پاسخ"
+        if not session:
+            return "بازی فعالی نیست؛ برای شروع .party start quiz را بزن."
+        if verb == "join":
+            session["players"].add(user_id)
+            session["scores"].setdefault(user_id, 0)
+            return "✅ وارد بازی شدی؛ حالا پاسخ را با .party answer پاسخ بفرست."
+        if verb == "answer":
+            if user_id not in session["players"]:
+                return "برای پاسخ دادن ابتدا .party join را بزن."
+            if not value:
+                return "روش: .party answer پاسخ"
+            normalized = value.casefold().strip()
+            if normalized not in session["answers"]:
+                return "❌ پاسخ درست نیست؛ دوباره تلاش کن."
+            session["scores"][user_id] = session["scores"].get(user_id, 0) + 1
+            winner_score = session["scores"][user_id]
+            self.sessions.pop(group_id, None)
+            ranking = f"🏆 برنده: {user_id} | امتیاز: {winner_score}"
+            return "✅ پاسخ درست بود!\n" + ranking + "\nبرای دور بعد .party start"
+        if verb == "status":
+            scores = session["scores"]
+            rows = [f"{uid}: {score}" for uid, score in sorted(scores.items(), key=lambda item: (-item[1], str(item[0])))]
+            return f"🎮 شرکت‌کنندگان: {len(session['players'])}\n" + ("\n".join(rows) if rows else "هنوز امتیازی ثبت نشده.")
+        if verb == "stop":
+            if user_id != session["owner"]:
+                return "فقط سازنده بازی می‌تواند آن را متوقف کند."
+            self.sessions.pop(group_id, None)
+            return "🛑 بازی این گروه متوقف شد."
+        return "فرمان نامعتبر؛ .party help"
