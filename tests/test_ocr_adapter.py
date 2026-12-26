@@ -55,4 +55,4 @@ def test_ocr_command_downloads_replied_image_and_returns_text(monkeypatch, tmp_p
     asyncio.run(captured["handlers"][me_filter](None, Message()))
     assert calls == [(b"image-bytes", "fas")]
     assert "متن استخراج‌شده" in replies[-1]
-    assert not (tmp_path / "ocr_90.img").exists()
+    assert not (tmp_path / "ocr_1234_90.img").exists()
