@@ -12,6 +12,7 @@ from nexora.games import GroupPartyGames
 from nexora.scheduling import ScheduledMessageManager
 from nexora.polls import GroupPollManager
 from nexora.autoreply import AutoReplyManager
+from nexora.welcome import GroupWelcomeManager
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -62,6 +63,8 @@ def _panel(registry) -> str:
         "│ .afk متن  پاسخ خودکار پیوی\n"
         "│ .back  خاموش کردن پاسخ خودکار\n"
         "│ .afkstatus  وضعیت پاسخ خودکار\n"
+        "│ .welcome متن  تنظیم خوش‌آمدگویی گروه\n"
+        "│ .welcome off  خاموش کردن\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
         "│ .chatinfo  اطلاعات گفتگو\n"
@@ -138,6 +141,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     party_games = GroupPartyGames()
     polls = GroupPollManager()
     auto_reply = AutoReplyManager()
+    welcome = GroupWelcomeManager()
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
@@ -152,6 +156,15 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 await message.reply(response)
             except Exception:
                 logging.exception("Private auto reply failed")
+
+    @client.on_message(filters.new_chat_members)
+    async def on_new_group_member(_client, message):
+        welcome_text = welcome.get(getattr(message, "chat_id", 0))
+        if welcome_text:
+            try:
+                await message.reply(welcome_text)
+            except Exception:
+                logging.exception("Could not send group welcome message")
 
     @client.on_message(filters.group)
     async def on_group_party_message(_client, message):
@@ -278,6 +291,19 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             target.unlink(missing_ok=True)
                         except OSError:
                             logging.exception("Could not remove temporary TTS file")
+            elif command == ".welcome":
+                if not getattr(message, "is_group", False):
+                    response = "❌ تنظیم خوش‌آمدگویی فقط داخل گروه انجام می‌شود."
+                elif args.lower() == "off":
+                    response = "✅ خوش‌آمدگویی خاموش شد." if welcome.disable(message.chat_id) else "خوش‌آمدگویی از قبل خاموش بود."
+                elif args:
+                    try:
+                        welcome.set(message.chat_id, args)
+                        response = "✅ پیام خوش‌آمدگویی این گروه تنظیم شد."
+                    except ValueError as exc:
+                        response = f"❌ {exc}"
+                else:
+                    response = "پیام خوش‌آمدگویی: " + (welcome.get(message.chat_id) or "خاموش")
             elif command == ".afk":
                 try:
                     auto_reply.enable(args)
