@@ -20,6 +20,19 @@ class ProductivityStore:
             db.execute("""CREATE TABLE IF NOT EXISTS tasks(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL,
                 created_at TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS bookmarks(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
+                url TEXT NOT NULL, created_at TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS snippets(
+                name TEXT PRIMARY KEY, body TEXT NOT NULL, updated_at TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS habits(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+                created_at TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS habit_checks(
+                habit_id INTEGER NOT NULL, check_date TEXT NOT NULL,
+                PRIMARY KEY(habit_id,check_date),
+                FOREIGN KEY(habit_id) REFERENCES habits(id) ON DELETE CASCADE)""")
+
 
     def _connect(self):
         return sqlite3.connect(self.db_path)
@@ -121,3 +134,104 @@ class ProductivityStore:
 def local_time(zone: str) -> str:
     now = datetime.now(ZoneInfo(zone))
     return now.strftime("%Y-%m-%d %H:%M:%S %Z")
+
+
+    def add_bookmark(self, title: str, url: str) -> int:
+        from urllib.parse import urlparse
+        title, url = title.strip(), url.strip()
+        parsed = urlparse(url)
+        if not title or len(title) > 160 or parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ValueError("bookmark requires a title and valid http(s) URL")
+        with self._connect() as db:
+            cur = db.execute(
+                "INSERT INTO bookmarks(title,url,created_at) VALUES(?,?,?)",
+                (title, url, datetime.now().astimezone().isoformat(timespec="seconds")),
+            )
+            return int(cur.lastrowid)
+
+    def list_bookmarks(self, query: str = "", limit: int = 50):
+        with self._connect() as db:
+            if query.strip():
+                pattern = f"%{query.strip()}%"
+                return db.execute(
+                    "SELECT id,title,url FROM bookmarks WHERE title LIKE ? OR url LIKE ? ORDER BY id DESC LIMIT ?",
+                    (pattern, pattern, self._bounded_limit(limit)),
+                ).fetchall()
+            return db.execute(
+                "SELECT id,title,url FROM bookmarks ORDER BY id DESC LIMIT ?",
+                (self._bounded_limit(limit),),
+            ).fetchall()
+
+    def delete_bookmark(self, bookmark_id: int) -> bool:
+        with self._connect() as db:
+            cur = db.execute("DELETE FROM bookmarks WHERE id=?", (int(bookmark_id),))
+            return cur.rowcount > 0
+
+    def set_snippet(self, name: str, body: str) -> None:
+        name, body = name.strip(), body.strip()
+        if not name or len(name) > 80 or not body or len(body) > 4000:
+            raise ValueError("snippet name/body length is invalid")
+        with self._connect() as db:
+            db.execute(
+                """INSERT INTO snippets(name,body,updated_at) VALUES(?,?,?)
+                   ON CONFLICT(name) DO UPDATE SET body=excluded.body,updated_at=excluded.updated_at""",
+                (name, body, datetime.now().astimezone().isoformat(timespec="seconds")),
+            )
+
+    def get_snippet(self, name: str):
+        with self._connect() as db:
+            row = db.execute("SELECT body FROM snippets WHERE name=?", (name.strip(),)).fetchone()
+            return row[0] if row else None
+
+    def list_snippets(self):
+        with self._connect() as db:
+            return db.execute("SELECT name,updated_at FROM snippets ORDER BY name COLLATE NOCASE").fetchall()
+
+    def delete_snippet(self, name: str) -> bool:
+        with self._connect() as db:
+            cur = db.execute("DELETE FROM snippets WHERE name=?", (name.strip(),))
+            return cur.rowcount > 0
+
+    def add_habit(self, name: str) -> int:
+        name = name.strip()
+        if not name or len(name) > 100:
+            raise ValueError("habit name must contain 1..100 characters")
+        with self._connect() as db:
+            cur = db.execute("INSERT INTO habits(name,created_at) VALUES(?,?)",
+                             (name, datetime.now().astimezone().isoformat(timespec="seconds")))
+            return int(cur.lastrowid)
+
+    def list_habits(self):
+        with self._connect() as db:
+            return db.execute("SELECT id,name FROM habits ORDER BY id").fetchall()
+
+    def check_habit(self, habit_id: int, check_date: str | None = None) -> bool:
+        check_date = check_date or datetime.now().date().isoformat()
+        with self._connect() as db:
+            exists = db.execute("SELECT 1 FROM habits WHERE id=?", (int(habit_id),)).fetchone()
+            if not exists:
+                return False
+            cur = db.execute(
+                "INSERT OR IGNORE INTO habit_checks(habit_id,check_date) VALUES(?,?)",
+                (int(habit_id), check_date),
+            )
+            return cur.rowcount > 0
+
+    def habit_streak(self, habit_id: int) -> int:
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT check_date FROM habit_checks WHERE habit_id=? ORDER BY check_date DESC",
+                (int(habit_id),),
+            ).fetchall()
+        dates = {datetime.fromisoformat(row[0]).date() for row in rows}
+        if not dates:
+            return 0
+        today = datetime.now().date()
+        cursor = today if today in dates else today.fromordinal(today.toordinal() - 1)
+        if cursor not in dates:
+            return 0
+        streak = 0
+        while cursor in dates:
+            streak += 1
+            cursor = cursor.fromordinal(cursor.toordinal() - 1)
+        return streak
