@@ -26,7 +26,7 @@ def test_ocr_command_downloads_replied_image_and_returns_text(monkeypatch, tmp_p
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object(), left_chat_member=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     monkeypatch.setattr(soroush_adapter, "MEDIA_DIR", tmp_path)
     calls = []
