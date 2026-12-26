@@ -131,10 +131,6 @@ class ProductivityStore:
             return cur.rowcount > 0
 
 
-def local_time(zone: str) -> str:
-    now = datetime.now(ZoneInfo(zone))
-    return now.strftime("%Y-%m-%d %H:%M:%S %Z")
-
 
     def add_bookmark(self, title: str, url: str) -> int:
         from urllib.parse import urlparse
@@ -235,3 +231,7 @@ def local_time(zone: str) -> str:
             streak += 1
             cursor = cursor.fromordinal(cursor.toordinal() - 1)
         return streak
+
+def local_time(zone: str) -> str:
+    now = datetime.now(ZoneInfo(zone))
+    return now.strftime("%Y-%m-%d %H:%M:%S %Z")
