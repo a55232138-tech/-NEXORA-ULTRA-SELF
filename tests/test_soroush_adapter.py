@@ -15,6 +15,8 @@ def test_adapter_registers_owner_only_handler_and_dispatches(monkeypatch):
                 captured["handler"] = fn
                 return fn
             return decorator
+        def start(self):
+            captured["started"] = True
         def run_until_disconnected(self):
             captured["ran"] = True
     fake_filters = types.SimpleNamespace(me=object())
@@ -25,4 +27,5 @@ def test_adapter_registers_owner_only_handler_and_dispatches(monkeypatch):
     run_soroush("test-session", ".", lambda line: "OK" if line == ".ping" else None)
     assert captured["session"] == "test-session"
     assert captured["filter"] is fake_filters.me
+    assert captured["started"] is True
     assert captured["ran"] is True
