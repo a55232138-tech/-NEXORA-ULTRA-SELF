@@ -234,3 +234,16 @@ python main.py --connect
 
 - `.createchannel عنوان|توضیحات` ساخت کانال جدید
 - `.creategroup عنوان|شناسه۱,شناسه۲` ساخت گروه با اعضای اولیه مشخص
+
+
+## نصب در Termux
+```bash
+pkg update -y && pkg install -y python git
+git clone https://github.com/a55232138-tech/-NEXORA-ULTRA-SELF.git NEXORA-ULTRA-SELF
+cd ~/NEXORA-ULTRA-SELF
+bash install.sh
+nano config.json
+python main.py --check
+python main.py --connect
+```
+در `config.json` مقدار `spluspy.enabled` را به `true` تغییر بده و نشست را با نام دلخواه تنظیم کن. برای قابلیت‌های اختیاری رسانه و صدا، به‌ترتیب فایل‌های `requirements-media.txt` و `requirements-audio.txt` را نصب کن.
