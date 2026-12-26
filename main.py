@@ -203,7 +203,8 @@ def main():
             raise SystemExit("ابتدا spluspy.enabled را در config.json روی true بگذار.")
         from nexora.soroush_adapter import run_soroush
         run_soroush(config["spluspy"].get("session_name","nexora_ultra_session"),
-                    config.get("prefix","."),lambda line:registry.dispatch(line,{"registry":registry},config.get("prefix",".")))
+                    config.get("prefix","."),lambda line:registry.dispatch(line,{"registry":registry},config.get("prefix",".")),
+                    config.get("timezone", "Asia/Tehran"))
         return
     if args.check:
         print("✅ تنظیمات و هسته سالم هستند.")
