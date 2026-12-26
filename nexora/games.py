@@ -121,18 +121,24 @@ class GroupPartyGames:
                 return "برای پاسخ دادن ابتدا .party join را بزن."
             if not value:
                 return "روش: .party answer پاسخ"
-            normalized = value.casefold().strip()
-            if normalized not in session["answers"]:
+            normalized = self._normalize_answer(value)
+            accepted = {self._normalize_answer(item) for item in session["answers"]}
+            if normalized not in accepted:
                 return "❌ پاسخ درست نیست؛ دوباره تلاش کن."
-            session["scores"][user_id] = session["scores"].get(user_id, 0) + 1
-            winner_score = session["scores"][user_id]
+            board = self.leaderboards.setdefault(group_id, {})
+            board[user_id] = board.get(user_id, 0) + 1
+            winner_score = board[user_id]
             self.sessions.pop(group_id, None)
-            ranking = f"🏆 برنده: {user_id} | امتیاز: {winner_score}"
-            return "✅ پاسخ درست بود!\n" + ranking + "\nبرای دور بعد .party start"
+            return (f"✅ پاسخ درست بود!\n🏆 برنده: {user_id} | امتیاز کل: {winner_score}\n"
+                    "برای دور بعد .party start یا جدول .party top")
         if verb == "status":
             scores = session["scores"]
             rows = [f"{uid}: {score}" for uid, score in sorted(scores.items(), key=lambda item: (-item[1], str(item[0])))]
             return f"🎮 شرکت‌کنندگان: {len(session['players'])}\n" + ("\n".join(rows) if rows else "هنوز امتیازی ثبت نشده.")
+        if verb == "top":
+            board = self.leaderboards.get(group_id, {})
+            rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
+            return "🏆 جدول امتیازهای گروه:\n" + ("\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
         if verb == "stop":
             if user_id != session["owner"]:
                 return "فقط سازنده بازی می‌تواند آن را متوقف کند."
