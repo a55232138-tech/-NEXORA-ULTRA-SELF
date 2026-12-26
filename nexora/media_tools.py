@@ -25,12 +25,15 @@ def create_zip(source: str | Path, output: str | Path) -> Path:
     if not src.exists():
         raise FileNotFoundError(src)
     target.parent.mkdir(parents=True, exist_ok=True)
+    target_resolved = target.resolve()
+    if src == target_resolved:
+        raise ValueError("ZIP output cannot overwrite its source")
     with ZipFile(target, "w", ZIP_DEFLATED) as archive:
         if src.is_file():
             archive.write(src, arcname=src.name)
         else:
             for item in src.rglob("*"):
-                if item.is_file():
+                if item.is_file() and item.resolve() != target_resolved:
                     archive.write(item, arcname=item.relative_to(src))
     return target
 
