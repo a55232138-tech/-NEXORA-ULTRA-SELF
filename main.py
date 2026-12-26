@@ -4,7 +4,8 @@ from pathlib import Path
 from nexora.core import Command, build_registry
 from nexora.games import GuessGame, TicTacToe, play_rps
 from nexora.productivity import ProductivityStore, local_time
-from nexora.text_tools import decorate, persian_digits\nfrom nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text\nfrom nexora.audio_tools import text_to_speech, speech_to_text
+from nexora.text_tools import decorate, persian_digits
+from nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text\nfrom nexora.audio_tools import text_to_speech, speech_to_text
 
 ROOT=Path(__file__).resolve().parent
 CONFIG_PATH=ROOT/"config.json"
@@ -62,15 +63,33 @@ def make_registry():
     registry.register(Command("zip",".zip مسیر|خروجی.zip","فشرده‌سازی فایل/پوشه",lambda a,_c:zip_cmd(a)))
     registry.register(Command("unzip",".unzip فایل.zip|پوشه","استخراج امن ZIP",lambda a,_c:unzip_cmd(a)))
     registry.register(Command("ocr",".ocr تصویر|eng","استخراج متن تصویر (نیازمند ابزار اختیاری)",lambda a,_c:ocr(a)))
+    def tts(a):
+        parts=a.split("|",1)
+        if len(parts)!=2: return "روش: .tts متن|خروجی.mp3"
+        return f"🔊 فایل صوتی ساخته شد: {text_to_speech(parts[0],parts[1])}"
+    def stt(a):
+        parts=a.split("|",1)
+        if len(parts)!=2: return "روش: .stt فایل.wav|پوشه-مدل-Vosk"
+        return speech_to_text(parts[0],parts[1]) or "گفتاری تشخیص داده نشد."
+    registry.register(Command("tts",".tts متن|خروجی.mp3","تبدیل متن به گفتار (نیازمند اینترنت و ابزار اختیاری)",lambda a,_c:tts(a)))
+    registry.register(Command("stt",".stt فایل.wav|مدل-Vosk","تبدیل گفتار به متن آفلاین",lambda a,_c:stt(a)))
     return registry
 
 def main():
     parser=argparse.ArgumentParser(description="NEXORA ULTRA SELF")
-    parser.add_argument("--check",action="store_true")\n    parser.add_argument("--connect",action="store_true",help="اتصال به حساب سروش پلاس")
+    parser.add_argument("--check",action="store_true")
+    parser.add_argument("--connect",action="store_true",help="اتصال به حساب سروش پلاس")
     args=parser.parse_args()
     config=load_config()
     logging.basicConfig(level=getattr(logging,config.get("log_level","INFO").upper(),logging.INFO))
     registry=make_registry()
+    if args.connect:
+        if not config.get("spluspy",{}).get("enabled",False):
+            raise SystemExit("ابتدا spluspy.enabled را در config.json روی true بگذار.")
+        from nexora.soroush_adapter import run_soroush
+        run_soroush(config["spluspy"].get("session_name","nexora_ultra_session"),
+                    config.get("prefix","."),lambda line:registry.dispatch(line,{"registry":registry},config.get("prefix",".")))
+        return
     if args.check:
         print("✅ تنظیمات و هسته سالم هستند.")
         print(f"نسخه: 0.2.0-dev | پیشوند: {config.get('prefix','.')}")
