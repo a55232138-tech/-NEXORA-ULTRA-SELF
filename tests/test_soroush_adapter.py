@@ -109,3 +109,58 @@ def test_group_poll_handler_is_available_to_members(monkeypatch):
         await captured["handlers"][group_filter](None, msg)
         assert any("رأی ثبت شد" in text for text in replies)
     asyncio.run(scenario())
+
+
+
+def test_native_message_actions_are_wired(monkeypatch):
+    captured = {}
+    class FakeClient:
+        def __init__(self, _session):
+            self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+            return decorator
+        def start(self):
+            pass
+        def run_until_disconnected(self):
+            pass
+
+    me_filter = object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object())
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    run_soroush("test-session", ".", lambda _raw: None)
+    events = []
+
+    class Message:
+        raw_text = ".react ❤️"
+        async def react(self, emoji):
+            events.append(("react", emoji))
+        async def mark_read(self):
+            events.append(("read", True))
+        async def pin(self):
+            events.append(("pin", True))
+        async def delete(self):
+            events.append(("delete", True))
+        async def edit(self, text):
+            events.append(("edit", text))
+        async def reply(self, text):
+            events.append(("reply", text))
+
+    async def scenario():
+        msg = Message()
+        await captured["handlers"][me_filter](None, msg)
+        msg.raw_text = ".markread"
+        await captured["handlers"][me_filter](None, msg)
+        msg.raw_text = ".pin"
+        await captured["handlers"][me_filter](None, msg)
+        msg.raw_text = ".delete"
+        await captured["handlers"][me_filter](None, msg)
+    asyncio.run(scenario())
+    assert ("react", "❤️") in events
+    assert ("read", True) in events
+    assert ("pin", True) in events
+    assert ("delete", True) in events
