@@ -24,7 +24,7 @@ def test_owner_can_schedule_and_cancel_one_group_message(monkeypatch):
     me_filter, group_filter = object(), object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=group_filter, private=object(), new_chat_members=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=group_filter, private=object(), new_chat_members=object(), left_chat_member=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _line: None)
     replies = []
