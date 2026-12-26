@@ -41,14 +41,14 @@ def text_to_speech(text: str, output: str | Path, voice: str = "fa-IR-DilaraNeur
 
 
 def speech_to_text(audio_path: str | Path, model_path: str | Path) -> str:
-    try:
-        from vosk import Model, KaldiRecognizer
-    except ImportError as exc:
-        raise RuntimeError("ابتدا نصب کن: pip install -r requirements-audio.txt") from exc
     audio = Path(audio_path).expanduser()
     model_dir = Path(model_path).expanduser()
     if not model_dir.is_dir():
         raise FileNotFoundError(f"پوشه مدل Vosk پیدا نشد: {model_dir}")
+    try:
+        from vosk import Model, KaldiRecognizer
+    except ImportError as exc:
+        raise RuntimeError("ابتدا نصب کن: pip install -r requirements-audio.txt") from exc
     with wave.open(str(audio), "rb") as wav:
         if wav.getnchannels() != 1 or wav.getsampwidth() != 2:
             raise ValueError("فایل WAV باید mono و PCM شانزده‌بیتی باشد.")
