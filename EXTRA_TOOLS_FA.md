@@ -64,3 +64,22 @@
 - `.altcase متن` حروف یکی‌درمیان بزرگ و کوچک
 
 این فرمان‌ها ابزارهای محلی‌اند؛ برای انتخاب تصادفی یا بازی سرگرمی به مجوز مدیریتی گروه نیاز ندارند. برای فهرست دقیق فرمان‌ها در هر نسخه، `.help` را اجرا کن.
+
+
+## فرمان‌های تکمیلی متن و داده
+- تغییر حالت نوشتار: `.title`, `.sentence`, `.camel`, `.snake`, `.kebab`
+- چیدمان و واژه‌ها: `.wrap 72|متن`, `.revwords`, `.sortwords`, `.uniquewords`, `.shufflelines`
+- HTML و URL: `.htmlesc`, `.htmlunesc`, `.striphtml`, `.domain`, `.isurl`
+- نگارش و مقایسه: `.mdtable`, `.diff متن اول||متن دوم`, `.quote`, `.unquote`
+- شمارش و پالایش: `.lines`, `.words`, `.chars`, `.redact`
+- گزینه و داده: `.choose گزینه۱، گزینه۲`, `.kvjson`, `.fingerprint`
+
+نمونه:
+```text
+.camel hello world
+.domain https://example.com/path
+.diff نسخه اول||نسخه دوم
+.kvjson
+name=Ali
+age=16
+```
