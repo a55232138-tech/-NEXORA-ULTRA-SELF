@@ -77,6 +77,7 @@ def _panel(registry) -> str:
         "│ .party join  پیوستن به بازی\n"
         "│ .party answer پاسخ  ثبت پاسخ\n"
         "│ .party status  امتیازها\n"
+        "│ .party top  جدول رتبه‌بندی\n"
         "│ .party stop  توقف توسط سازنده\n"
         "├─ 🔁 زمان‌بندی گروه\n"
         "│ .repeat 10|متن  تکرار هر ۱۰ دقیقه\n"
