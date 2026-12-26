@@ -67,6 +67,8 @@ def _panel(registry) -> str:
         "│ .afkstatus  وضعیت پاسخ خودکار\n"
         "│ .welcome متن  تنظیم خوش‌آمدگویی گروه\n"
         "│ .welcome off  خاموش کردن\n"
+        "│ .goodbye متن  تنظیم پیام خروج عضو\n"
+        "│ .goodbye off  خاموش کردن\n"
         "│ .clock name|پیشوند  ساعت نام پروفایل\n"
         "│ .clock bio|پیشوند  ساعت بیو\n"
         "│ .clock status  وضعیت ساعت\n"
@@ -190,6 +192,17 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 await message.reply(welcome_text)
             except Exception:
                 logging.exception("Could not send group welcome message")
+
+    @client.on_message(filters.left_chat_member)
+    async def on_group_member_left(_client, message):
+        if reminder_notifier is not None:
+            reminder_notifier.start()
+        goodbye_text = welcome.get_goodbye(getattr(message, "chat_id", 0))
+        if goodbye_text:
+            try:
+                await message.reply(goodbye_text)
+            except Exception:
+                logging.exception("Could not send group goodbye message")
 
     @client.on_message(filters.group)
     async def on_group_party_message(_client, message):
@@ -363,6 +376,19 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = f"✅ ساعت پروفایل روی {field.strip()} فعال شد."
                     except ValueError as exc:
                         response = f"❌ {exc}\\nروش: .clock name|پیشوند یا .clock bio|پیشوند"
+            elif command == ".goodbye":
+                if not getattr(message, "is_group", False):
+                    response = "❌ تنظیم خداحافظی فقط داخل گروه انجام می‌شود."
+                elif args.lower() == "off":
+                    response = "✅ پیام خداحافظی خاموش شد." if welcome.disable_goodbye(message.chat_id) else "پیام خداحافظی از قبل خاموش بود."
+                elif args:
+                    try:
+                        welcome.set_goodbye(message.chat_id, args)
+                        response = "✅ پیام خداحافظی این گروه تنظیم شد."
+                    except ValueError as exc:
+                        response = f"❌ {exc}"
+                else:
+                    response = "پیام خداحافظی: " + (welcome.get_goodbye(message.chat_id) or "خاموش")
             elif command == ".welcome":
                 if not getattr(message, "is_group", False):
                     response = "❌ تنظیم خوش‌آمدگویی فقط داخل گروه انجام می‌شود."
