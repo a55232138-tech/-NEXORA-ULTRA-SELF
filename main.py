@@ -5,7 +5,8 @@ from nexora.core import Command, build_registry
 from nexora.games import GuessGame, TicTacToe, play_rps
 from nexora.productivity import ProductivityStore, local_time
 from nexora.text_tools import decorate, persian_digits
-from nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text\nfrom nexora.audio_tools import text_to_speech, speech_to_text
+from nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text
+from nexora.audio_tools import text_to_speech, speech_to_text
 
 ROOT=Path(__file__).resolve().parent
 CONFIG_PATH=ROOT/"config.json"
