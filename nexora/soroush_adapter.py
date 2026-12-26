@@ -75,6 +75,8 @@ def _panel(registry) -> str:
         "│ .markread  علامت خواندن\n"
         "│ .pin  سنجاق پیام فرمان\n"
         "│ .delete  حذف پیام فرمان خودت\n"
+        "│ .copy شناسه  کپی پیام پاسخ‌داده‌شده\n"
+        "│ .forward شناسه  فوروارد پیام پاسخ‌داده‌شده\n"
         "├─ 🛠 ابزارهای متن\n"
         "│ .tools  فهرست ابزارها\n"
         "│ .count متن  آمار متن\n"
@@ -292,6 +294,16 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command == ".pin":
                 await message.pin()
                 response = "📌 پیام سنجاق شد."
+            elif command in {".copy", ".forward"}:
+                reply = await message.get_reply_message()
+                if reply is None or not args.isdigit():
+                    response = f"روش: {command} شناسه-گفتگوی-مقصد (روی پیام موردنظر پاسخ بده)"
+                elif command == ".copy":
+                    await reply.copy(int(args))
+                    response = "✅ پیام بدون سربرگ فوروارد کپی شد."
+                else:
+                    await reply.forward(int(args))
+                    response = "✅ پیام فوروارد شد."
             elif command == ".delete":
                 await message.delete()
                 return
