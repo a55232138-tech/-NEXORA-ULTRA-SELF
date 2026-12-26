@@ -23,7 +23,7 @@ def test_reply_copy_and_forward_commands(monkeypatch):
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _raw: None)
     actions, responses = [], []
