@@ -1,3 +1,4 @@
+import pytest
 from nexora.productivity import ProductivityStore, local_time
 
 def test_notes_and_reminders(tmp_path):
@@ -38,3 +39,26 @@ def test_complete_reminder_hides_from_open_list(tmp_path):
     assert store.complete_reminder(reminder_id) is True
     assert store.list_reminders() == []
     assert store.list_reminders(include_done=True)[0][3] == 1
+
+
+def test_bookmarks_snippets_and_habits_persist(tmp_path):
+    db_path = tmp_path / "extras.db"
+    store = ProductivityStore(db_path)
+    bookmark_id = store.add_bookmark("OpenAI", "https://openai.com")
+    assert store.list_bookmarks()[0] == (bookmark_id, "OpenAI", "https://openai.com")
+    assert store.delete_bookmark(bookmark_id)
+    with pytest.raises(ValueError):
+        store.add_bookmark("bad", "javascript:alert(1)")
+
+    store.set_snippet("welcome", "سلام، خوش آمدی")
+    assert store.get_snippet("welcome") == "سلام، خوش آمدی"
+    store.set_snippet("welcome", "سلام دوباره")
+    assert store.get_snippet("welcome") == "سلام دوباره"
+    assert store.delete_snippet("welcome")
+
+    habit_id = store.add_habit("مطالعه")
+    assert store.check_habit(habit_id)
+    assert not store.check_habit(habit_id)
+    assert store.habit_streak(habit_id) == 1
+    reopened = ProductivityStore(db_path)
+    assert reopened.list_habits() == [(habit_id, "مطالعه")]
