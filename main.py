@@ -4,7 +4,7 @@ from pathlib import Path
 from nexora.core import Command, build_registry
 from nexora.games import GuessGame, TicTacToe, play_rps
 from nexora.productivity import ProductivityStore, local_time
-from nexora.text_tools import decorate, persian_digits
+from nexora.text_tools import decorate, persian_digits\nfrom nexora.media_tools import create_qr, create_zip, extract_zip, image_to_text
 
 ROOT=Path(__file__).resolve().parent
 CONFIG_PATH=ROOT/"config.json"
@@ -40,6 +40,28 @@ def make_registry():
         try: return decorate(txt,name)
         except ValueError: return "استایل‌های مجاز: bold, italic, bubble, fullwidth, mono"
     registry.register(Command("style",".style bold متن","استایل متن لاتین",lambda a,_c:style(a)))
+    def file_args(a):
+        return a.split("|", 1) if "|" in a else [a]
+    def qr(a):
+        parts=file_args(a)
+        if len(parts)!=2: return "روش: .qr متن|مسیر-خروجی.png"
+        return f"✅ QR ذخیره شد: {create_qr(parts[0],parts[1])}"
+    def zip_cmd(a):
+        parts=file_args(a)
+        if len(parts)!=2: return "روش: .zip مسیر-فایل-یا-پوشه|خروجی.zip"
+        return f"✅ فایل ZIP ساخته شد: {create_zip(parts[0],parts[1])}"
+    def unzip_cmd(a):
+        parts=file_args(a)
+        if len(parts)!=2: return "روش: .unzip فایل.zip|پوشه-مقصد"
+        return f"✅ استخراج شد: {extract_zip(parts[0],parts[1])}"
+    def ocr(a):
+        parts=a.split("|",1)
+        if not parts or not parts[0].strip(): return "روش: .ocr مسیر-تصویر|eng یا fas"
+        return image_to_text(parts[0],parts[1] if len(parts)>1 else "eng") or "متنی پیدا نشد."
+    registry.register(Command("qr",".qr متن|خروجی.png","ساخت QR محلی",lambda a,_c:qr(a)))
+    registry.register(Command("zip",".zip مسیر|خروجی.zip","فشرده‌سازی فایل/پوشه",lambda a,_c:zip_cmd(a)))
+    registry.register(Command("unzip",".unzip فایل.zip|پوشه","استخراج امن ZIP",lambda a,_c:unzip_cmd(a)))
+    registry.register(Command("ocr",".ocr تصویر|eng","استخراج متن تصویر (نیازمند ابزار اختیاری)",lambda a,_c:ocr(a)))
     return registry
 
 def main():
