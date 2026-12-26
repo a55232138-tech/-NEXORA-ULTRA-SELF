@@ -73,6 +73,8 @@ def _panel(registry) -> str:
         "│ .clock off  خاموش کردن\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
+        "│ .createchannel عنوان|توضیحات  ساخت کانال\n"
+        "│ .creategroup عنوان|شناسه‌ها  ساخت گروه\n"
         "│ .username نام  تغییر نام کاربری\n"
         "│ .join لینک  پیوستن به گروه/کانال\n"
         "│ .leave [شناسه]  خروج از گفتگو\n"
@@ -389,6 +391,21 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command == ".pin":
                 await message.pin()
                 response = "📌 پیام سنجاق شد."
+            elif command == ".createchannel":
+                title, sep, about = args.partition("|")
+                if not title.strip():
+                    response = "روش: .createchannel عنوان|توضیحات"
+                else:
+                    await client.create_channel(title.strip(), about.strip() if sep else "")
+                    response = "✅ کانال ساخته شد."
+            elif command == ".creategroup":
+                title, sep, users_text = args.partition("|")
+                users = [int(item.strip()) for item in users_text.split(",") if item.strip().isdigit()] if sep else []
+                if not title.strip() or not users:
+                    response = "روش: .creategroup عنوان|شناسه۱,شناسه۲"
+                else:
+                    await client.create_group(title.strip(), users)
+                    response = "✅ گروه ساخته شد."
             elif command == ".username":
                 if not args:
                     response = "روش: .username نام-کاربری"
