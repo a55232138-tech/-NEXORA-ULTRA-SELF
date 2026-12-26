@@ -24,16 +24,57 @@ def make_registry():
     registry.register(Command("guess",".guess start | .guess 42","بازی حدس عدد",lambda a,_c:guess.start() if a.lower()=="start" else guess.guess(a)))
     registry.register(Command("rps",".rps rock|paper|scissors","سنگ‌کاغذقیچی",lambda a,_c:play_rps(a)))
     registry.register(Command("ttt",".ttt new | .ttt 5","دوز دو نفره محلی",lambda a,_c:(ttt.reset() or "بازی جدید!\n"+ttt.render()) if a.lower()=="new" else ttt.move(a)))
-    registry.register(Command("note",".note متن | .notes","یادداشت محلی",lambda a,_c:("یادداشت‌ها:\n"+"\n".join(f"{i}. {b}" for i,b in store.list_notes()) if not a else f"✅ یادداشت #{store.add_note(a)} ذخیره شد.")))
+    def notes(a):
+        if not a:
+            rows=store.list_notes()
+            return "📝 یادداشت‌ها:\\n"+("\\n".join(f"#{i} {b}" for i,b in rows) or "یادداشتی ثبت نشده.")
+        if a.startswith("del "):
+            try: ok=store.delete_note(int(a[4:].strip()))
+            except ValueError: return "روش: .note del شناسه"
+            return "✅ یادداشت حذف شد." if ok else "❌ شناسه پیدا نشد."
+        if a.startswith("find "):
+            rows=store.search_notes(a[5:])
+            return "🔎 نتیجه جست‌وجو:\\n"+("\\n".join(f"#{i} {b}" for i,b in rows) or "نتیجه‌ای پیدا نشد.")
+        return f"✅ یادداشت #{store.add_note(a)} ذخیره شد."
+    registry.register(Command("note",".note متن | .note del شناسه | .note find عبارت","یادداشت، حذف و جست‌وجوی محلی",lambda a,_c:notes(a)))
+    registry.register(Command("notes",".notes","فهرست یادداشت‌ها",lambda _a,_c:notes("")))
+
     def reminder(a):
-        if not a: return "روش: .remind 2026-12-31T18:30 متن یادآوری | .reminders"
-        if a=="list": return "یادآورها:\n"+"\n".join(f"#{i} {d} — {b}" for i,d,b,_ in store.list_reminders())
+        if not a: return "روش: .remind YYYY-MM-DDTHH:MM متن | .reminders | .remind done شناسه"
+        if a.startswith("done "):
+            try: ok=store.complete_reminder(int(a[5:].strip()))
+            except ValueError: return "روش: .remind done شناسه"
+            return "✅ یادآور انجام‌شده شد." if ok else "❌ شناسه پیدا نشد."
+        if a=="list":
+            rows=store.list_reminders()
+            return "⏰ یادآورها:\\n"+("\\n".join(f"#{i} {d} — {b}" for i,d,b,_ in rows) or "یادآور بازی وجود ندارد.")
         due,sep,body=a.partition(" ")
         if not sep: return "روش: .remind YYYY-MM-DDTHH:MM متن"
         try: return f"✅ یادآور #{store.add_reminder(due,body)} ذخیره شد."
         except ValueError: return "❌ تاریخ نامعتبر است؛ قالب YYYY-MM-DDTHH:MM را استفاده کن."
-    registry.register(Command("remind",".remind YYYY-MM-DDTHH:MM متن","ثبت یادآور محلی",lambda a,_c:reminder(a)))
-    registry.register(Command("reminders",".reminders","فهرست یادآورها",lambda _a,_c:reminder("list")))
+    registry.register(Command("remind",".remind تاریخ‌وساعت متن | .remind done شناسه","ثبت و تکمیل یادآور محلی",lambda a,_c:reminder(a)))
+    registry.register(Command("reminders",".reminders","فهرست یادآورهای باز",lambda _a,_c:reminder("list")))
+
+    def tasks(a):
+        if not a or a=="list":
+            rows=store.list_tasks()
+            return "📌 کارهای باز:\\n"+("\\n".join(f"#{i} {b}" for i,b,_ in rows) or "کاری باقی نمانده.")
+        action,_,value=a.partition(" ")
+        if action=="add" and value.strip():
+            return f"✅ کار #{store.add_task(value)} ثبت شد."
+        if action=="done":
+            try: ok=store.complete_task(int(value.strip()))
+            except ValueError: return "روش: .task done شناسه"
+            return "✅ کار انجام‌شده شد." if ok else "❌ شناسه پیدا نشد."
+        if action=="del":
+            try: ok=store.delete_task(int(value.strip()))
+            except ValueError: return "روش: .task del شناسه"
+            return "✅ کار حذف شد." if ok else "❌ شناسه پیدا نشد."
+        if action=="all":
+            rows=store.list_tasks(include_done=True)
+            return "📋 همه کارها:\\n"+("\\n".join(f"#{i} [{'✓' if done else ' '}] {b}" for i,b,done in rows) or "کاری ثبت نشده.")
+        return "روش: .task add متن | .task list | .task done شناسه | .task del شناسه | .task all"
+    registry.register(Command("task",".task add متن | .task done شناسه | .task all","مدیریت فهرست کارها",lambda a,_c:tasks(a)))
     registry.register(Command("time",".time Asia/Tehran","ساعت منطقه زمانی",lambda a,_c:local_time(a or "Asia/Tehran")))
     registry.register(Command("digits",".digits 2026","تبدیل اعداد به فارسی",lambda a,_c:persian_digits(a)))
     def style(a):
