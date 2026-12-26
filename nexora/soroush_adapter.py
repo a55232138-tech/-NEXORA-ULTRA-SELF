@@ -64,6 +64,8 @@ def _panel(registry) -> str:
         "│ .afkstatus  وضعیت پاسخ خودکار\n"
         "│ .me  مشخصات حساب\n"
         "│ .dialogs  فهرست گفتگوها\n"
+        "│ .block شناسه  مسدودسازی یک کاربر\n"
+        "│ .unblock شناسه  رفع مسدودیت یک کاربر\n"
         "│ .profile نام|بیو  ویرایش پروفایل\n"
         "│ .archive شناسه  بایگانی گفتگو\n"
         "│ .unarchive شناسه  بازگردانی گفتگو\n"
@@ -294,6 +296,18 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             elif command == ".pin":
                 await message.pin()
                 response = "📌 پیام سنجاق شد."
+            elif command == ".block":
+                if not args.isdigit():
+                    response = "روش: .block شناسه-کاربر"
+                else:
+                    ok = await client.block_user(int(args))
+                    response = "🚫 کاربر مسدود شد." if ok else "❌ مسدودسازی انجام نشد."
+            elif command == ".unblock":
+                if not args.isdigit():
+                    response = "روش: .unblock شناسه-کاربر"
+                else:
+                    ok = await client.unblock_user(int(args))
+                    response = "✅ مسدودیت کاربر برداشته شد." if ok else "❌ رفع مسدودیت انجام نشد."
             elif command in {".copy", ".forward"}:
                 reply = await message.get_reply_message()
                 if reply is None or not args.isdigit():
