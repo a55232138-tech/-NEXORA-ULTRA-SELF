@@ -99,6 +99,7 @@ def _panel(registry) -> str:
         "│ .tts متن  تبدیل متن به ویس فارسی\n"
         "│ .react ❤️  واکنش به پیام فرمان\n"
         "│ .markread  علامت خواندن\n"
+        "│ .readall  خواندن همه پیام‌های گفتگو\n"
         "│ .pin  سنجاق پیام فرمان\n"
         "│ .delete  حذف پیام فرمان خودت\n"
         "│ .copy شناسه  کپی پیام پاسخ‌داده‌شده\n"
@@ -392,6 +393,9 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 else:
                     await message.react(args)
                     response = f"✅ واکنش {args} ثبت شد."
+            elif command == ".readall":
+                await client.read_chat_history(message.chat_id)
+                response = "✅ تاریخچه این گفتگو به‌عنوان خوانده‌شده علامت خورد."
             elif command == ".markread":
                 await message.mark_read()
                 response = "✅ پیام به‌عنوان خوانده‌شده علامت خورد."
