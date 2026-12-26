@@ -114,6 +114,7 @@ def _panel(registry) -> str:
         "│ .note متن  ذخیره یادداشت\n"
         "│ .task add متن  ثبت کار\n"
         "│ .reminders  یادآورها\n"
+        "│ .remind YYYY-MM-DDTHH:MM متن  یادآور با اعلان\n"
         "│ .bookmark add عنوان|URL  ذخیره نشانک\n"
         "│ .snippet set نام|متن  ذخیره متن آماده\n"
         "│ .habit add نام  ثبت عادت روزانه\n"
