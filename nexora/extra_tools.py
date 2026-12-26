@@ -408,7 +408,7 @@ def quote_lines(text: str, prefix: str = "> ") -> str:
 
 
 def unquote_lines(text: str) -> str:
-    return "\n".join(re.sub(r"^\\s*>\\s?", "", line) for line in text.splitlines())
+    return "\n".join(re.sub(r"^\s*>\s?", "", line) for line in text.splitlines())
 
 
 def random_choice(text: str) -> str:
