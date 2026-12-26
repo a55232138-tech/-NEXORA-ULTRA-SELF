@@ -27,7 +27,7 @@ def test_local_media_send_uses_file_and_caption(monkeypatch, tmp_path):
     me_filter = object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object())
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=object(), private=object(), new_chat_members=object(), left_chat_member=object())
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     source = tmp_path / "voice.ogg"
     source.write_bytes(b"voice")
