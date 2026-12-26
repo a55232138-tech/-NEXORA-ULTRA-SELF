@@ -22,3 +22,12 @@ def test_zip_rejects_path_traversal(tmp_path: Path):
     with pytest.raises(ValueError):
         extract_zip(archive, tmp_path / "out")
     assert not (tmp_path / "outside.txt").exists()
+
+
+def test_zip_does_not_include_itself_when_output_is_inside_source(tmp_path: Path):
+    source = tmp_path / "folder"
+    source.mkdir()
+    (source / "hello.txt").write_text("ok", encoding="utf-8")
+    archive = create_zip(source, source / "bundle.zip")
+    with ZipFile(archive) as zf:
+        assert zf.namelist() == ["hello.txt"]
