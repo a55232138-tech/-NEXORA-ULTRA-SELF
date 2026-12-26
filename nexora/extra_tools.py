@@ -168,11 +168,11 @@ def wrap_text(text: str, width: int = 60) -> str:
     import textwrap
     if not 10 <= width <= 200:
         raise ValueError("عرض باید بین ۱۰ تا ۲۰۰ باشد.")
-    return "\\n".join(textwrap.fill(line, width=width) for line in text.splitlines())
+    return "\n".join(textwrap.fill(line, width=width) for line in text.splitlines())
 
 
 def remove_blank_lines(text: str) -> str:
-    return "\\n".join(line for line in text.splitlines() if line.strip())
+    return "\n".join(line for line in text.splitlines() if line.strip())
 
 
 def reverse_words(text: str) -> str:
@@ -191,7 +191,7 @@ def sentence_case(text: str) -> str:
 def count_characters(text: str) -> str:
     from collections import Counter
     counts = Counter(ch for ch in text if not ch.isspace())
-    return "\\n".join(f"{ch}: {count}" for ch, count in counts.most_common(30))
+    return "\n".join(f"{ch}: {count}" for ch, count in counts.most_common(30))
 
 
 def initials(text: str) -> str:
@@ -203,12 +203,12 @@ def repeat_text(text: str, count: int = 2) -> str:
         raise ValueError("تعداد باید بین ۱ تا ۲۰ باشد.")
     if len(text) * count > 4000:
         raise ValueError("خروجی بیشتر از ۴۰۰۰ نویسه می‌شود.")
-    return "\\n".join([text] * count)
+    return "\n".join([text] * count)
 
 
 def random_choice(text: str) -> str:
     import random
-    choices = [item.strip() for item in re.split(r"[,،|\\n]", text) if item.strip()]
+    choices = [item.strip() for item in re.split(r"[,،|\n]", text) if item.strip()]
     if len(choices) < 2:
         raise ValueError("حداقل دو گزینه را با ویرگول جدا کن.")
     return random.choice(choices)
@@ -255,7 +255,7 @@ def scramble_word(text: str) -> str:
 
 def word_count_lines(text: str) -> str:
     lines = text.splitlines()
-    words = re.findall(r"[^\\W_]+", text, flags=re.UNICODE)
+    words = re.findall(r"[^\W_]+", text, flags=re.UNICODE)
     return f"خطوط: {len(lines)} | واژه‌ها: {len(words)} | پاراگراف‌های غیرخالی: {sum(bool(x.strip()) for x in lines)}"
 
 
