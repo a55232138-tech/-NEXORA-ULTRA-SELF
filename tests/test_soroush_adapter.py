@@ -354,3 +354,50 @@ def test_ai_command_is_owner_message_only_and_uses_provider(monkeypatch):
 
     asyncio.run(captured["handlers"][me_filter](None, Message()))
     assert replies == ["AI:سلام"]
+
+
+def test_group_ttt_commands_are_routed_to_group_members(monkeypatch):
+    captured = {}
+    class FakeClient:
+        def __init__(self, _session):
+            self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+        def start(self): pass
+        def run_until_disconnected(self): pass
+
+    group_filter = object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(
+        me=object(), group=group_filter, private=object(),
+        new_chat_members=object(), left_chat_member=object()
+    )
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    run_soroush("test-session", ".", lambda _raw: None)
+    replies = []
+
+    class Message:
+        chat_id = 88
+        sender_id = 1
+        async def reply(self, text): replies.append(text)
+
+    async def scenario():
+        msg = Message()
+        msg.raw_text = ".tttgroup start"
+        await captured["handlers"][group_filter](None, msg)
+        msg.sender_id = 2
+        msg.raw_text = ".tttgroup join"
+        await captured["handlers"][group_filter](None, msg)
+        msg.sender_id = 1
+        msg.raw_text = ".tttgroup move 1"
+        await captured["handlers"][group_filter](None, msg)
+        msg.sender_id = 2
+        msg.raw_text = ".tttgroup move 4"
+        await captured["handlers"][group_filter](None, msg)
+        assert any("بازیکنان" in item for item in replies)
+        assert any("نوبت: 1" in item for item in replies)
+
+    asyncio.run(scenario())
