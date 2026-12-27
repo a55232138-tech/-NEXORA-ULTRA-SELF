@@ -665,10 +665,9 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         [Button.text(".help"), Button.text(".status")],
                         [Button.text(".me"), Button.text(".dialogs")],
                         [Button.text(".tools"), Button.text(".ai سلام")],
-                        [Button.text(".reminders"), Button.text(".giveaway status")],
+                        [Button.text(".reminders"), Button.text(".afkstatus")],
                         [Button.text(".party help"), Button.text(".tttgroup status")],
                         [Button.text(".giveaway status"), Button.text(".clock status")],
-                        [Button.text(".clock status"), Button.text(".afkstatus")],
                     ]
                     try:
                         await message.edit(response, buttons=keyboard)
