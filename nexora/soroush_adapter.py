@@ -141,7 +141,7 @@ def _panel(registry) -> str:
         "│ .giveaway draw  قرعه‌کشی و اعلام برنده (مالک)\n"
         "│ .giveaway status  وضعیت و تعهد تصادفی\n"
         "│ .giveaway cancel  لغو توسط مالک\n"
-        "│ .party start quiz|math|word  شروع بازی\n"
+        "│  .party start quiz|math|word|scramble|scramble  شروع بازی\n"
         "│ .party join  پیوستن به بازی\n"
         "│ .party answer پاسخ  ثبت پاسخ\n"
         "│ .party status  امتیازها\n"
