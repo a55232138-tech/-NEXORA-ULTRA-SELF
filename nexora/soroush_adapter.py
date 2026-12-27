@@ -156,9 +156,13 @@ def _panel(registry) -> str:
 
 def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None], timezone_name: str = "Asia/Tehran", productivity_store=None) -> None:
     try:
-        from spluspy import SoroushClient, filters
+        from spluspy import SoroushClient, filters, Button
     except ImportError as exc:
-        raise RuntimeError("SPlusPy نصب نیست؛ ابتدا pip install -r requirements.txt را اجرا کن.") from exc
+        try:
+            from spluspy import SoroushClient, filters
+            Button = None
+        except ImportError:
+            raise RuntimeError("SPlusPy نصب نیست؛ ابتدا pip install -r requirements.txt را اجرا کن.") from exc
 
     client = SoroushClient(session_name)
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
@@ -625,12 +629,27 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             else:
                 response = dispatch(raw)
             if response:
-                # Replace the command in place; fall back to a reply if editing is unavailable.
-                try:
-                    await message.edit(response)
-                except Exception:
-                    logging.exception("Could not edit command; falling back to reply")
-                    await message.reply(response)
+                # Panel buttons use SplusPy's native reply-keyboard API; all other
+                # commands keep the compact edit-in-place behavior.
+                if command in {".panel", ".menu"} and Button is not None:
+                    keyboard = [
+                        [Button.text(".help"), Button.text(".status")],
+                        [Button.text(".me"), Button.text(".dialogs")],
+                        [Button.text(".tools"), Button.text(".reminders")],
+                        [Button.text(".party help"), Button.text(".giveaway status")],
+                        [Button.text(".clock status"), Button.text(".afkstatus")],
+                    ]
+                    try:
+                        await message.edit(response, buttons=keyboard)
+                    except Exception:
+                        logging.exception("Could not edit panel with buttons; falling back to reply")
+                        await message.reply(response, buttons=keyboard)
+                else:
+                    try:
+                        await message.edit(response)
+                    except Exception:
+                        logging.exception("Could not edit command; falling back to reply")
+                        await message.reply(response)
         except Exception:
             logging.exception("Soroush command failed: %s", command)
             try:
