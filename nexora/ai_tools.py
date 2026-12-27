@@ -54,12 +54,16 @@ def generate_response(prompt: str, instructions: str = "به فارسی روشن
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise AIRequestError("پاسخ سرویس AI قابل‌خواندن نبود.") from None
 
+    if not isinstance(data, dict):
+        raise AIRequestError("ساختار پاسخ سرویس AI معتبر نبود.")
     text = data.get("output_text")
     if not isinstance(text, str) or not text.strip():
         chunks = []
         for item in data.get("output", []):
+            if not isinstance(item, dict):
+                continue
             for part in item.get("content", []):
-                if part.get("type") == "output_text" and isinstance(part.get("text"), str):
+                if isinstance(part, dict) and part.get("type") == "output_text" and isinstance(part.get("text"), str):
                     chunks.append(part["text"])
         text = "\n".join(chunks)
     if not text.strip():
