@@ -315,3 +315,42 @@ def test_panel_uses_native_reply_keyboard_when_available(monkeypatch):
     assert events
     assert len(events[0][1]["buttons"]) == 5
     assert events[0][1]["buttons"][0][0] == ("button", ".help")
+
+
+def test_ai_command_is_owner_message_only_and_uses_provider(monkeypatch):
+    captured = {}
+    class FakeClient:
+        def __init__(self, _session):
+            self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+            return decorator
+        def start(self):
+            pass
+        def run_until_disconnected(self):
+            pass
+
+    me_filter = object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(
+        me=me_filter, group=object(), private=object(),
+        new_chat_members=object(), left_chat_member=object()
+    )
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    import nexora.ai_tools
+    monkeypatch.setattr(nexora.ai_tools, "generate_response", lambda prompt, instructions: f"AI:{prompt}")
+    run_soroush("test-session", ".", lambda _raw: None)
+    replies = []
+
+    class Message:
+        raw_text = ".ai سلام"
+        async def edit(self, text):
+            replies.append(text)
+        async def reply(self, text):
+            replies.append(text)
+
+    asyncio.run(captured["handlers"][me_filter](None, Message()))
+    assert replies == ["AI:سلام"]
