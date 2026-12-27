@@ -272,3 +272,46 @@ def test_group_giveaway_join_and_owner_draw(monkeypatch, tmp_path):
         assert any("بذر افشاشده" in item and "برنده: 2" in item for item in replies)
 
     asyncio.run(scenario())
+
+
+def test_panel_uses_native_reply_keyboard_when_available(monkeypatch):
+    captured = {}
+    class FakeButton:
+        @staticmethod
+        def text(value):
+            return ("button", value)
+
+    class FakeClient:
+        def __init__(self, _session):
+            self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+            return decorator
+        def start(self):
+            pass
+        def run_until_disconnected(self):
+            pass
+
+    me_filter = object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(
+        me=me_filter, group=object(), private=object(),
+        new_chat_members=object(), left_chat_member=object()
+    )
+    fake_module.Button = FakeButton
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    run_soroush("test-session", ".", lambda _raw: None)
+    events = []
+
+    class Message:
+        raw_text = ".panel"
+        async def edit(self, text, **kwargs):
+            events.append((text, kwargs))
+
+    asyncio.run(captured["handlers"][me_filter](None, Message()))
+    assert events
+    assert len(events[0][1]["buttons"]) == 5
+    assert events[0][1]["buttons"][0][0] == ("button", ".help")
