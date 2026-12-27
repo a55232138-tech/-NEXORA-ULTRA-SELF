@@ -175,7 +175,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
     scheduler = ScheduledMessageManager(lambda chat_id, text: client.send_message(chat_id, text))
     party_games = GroupPartyGames(getattr(productivity_store, 'db_path', None))
-    polls = GroupPollManager()
+    polls = GroupPollManager(getattr(productivity_store, 'db_path', None))
     auto_reply = AutoReplyManager()
     welcome = GroupWelcomeManager(getattr(productivity_store, 'db_path', None))
     profile_clock = ProfileClockManager()
