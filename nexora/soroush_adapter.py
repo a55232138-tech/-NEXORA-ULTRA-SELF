@@ -173,7 +173,10 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     client = SoroushClient(session_name)
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
-    scheduler = ScheduledMessageManager(lambda chat_id, text: client.send_message(chat_id, text))
+    scheduler = ScheduledMessageManager(
+        lambda chat_id, text: client.send_message(chat_id, text),
+        getattr(productivity_store, "db_path", None),
+    )
     party_games = GroupPartyGames(getattr(productivity_store, 'db_path', None))
     polls = GroupPollManager(getattr(productivity_store, 'db_path', None))
     auto_reply = AutoReplyManager()
@@ -265,6 +268,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         if reminder_notifier is not None:
             reminder_notifier.start()
+        scheduler.restore()
         if not raw.startswith(prefix):
             return
         command_token = raw.split(" ", 1)[0]
@@ -693,7 +697,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         client.run_until_disconnected()
     finally:
         repeat.stop_all()
-        scheduler.stop_all()
+        scheduler.shutdown()
         profile_clock.stop()
         if reminder_notifier is not None:
             reminder_notifier.stop()
