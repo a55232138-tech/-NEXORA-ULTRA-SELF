@@ -1,5 +1,6 @@
 from __future__ import annotations
 import random
+import sqlite3
 
 class GuessGame:
     def __init__(self): self.target=None
@@ -60,9 +61,47 @@ class GroupPartyGames:
     )
     WORDS = (("کتابخانه", "جایی برای نگهداری و امانت کتاب"), ("باران", "از ابرها می‌بارد"), ("آفتاب", "روشنایی روز"))
 
-    def __init__(self):
+    def __init__(self, db_path=None):
         self.sessions = {}
         self.leaderboards = {}
+        self.db_path = str(db_path) if db_path is not None else None
+        if self.db_path:
+            with sqlite3.connect(self.db_path) as db:
+                db.execute("""
+                    CREATE TABLE IF NOT EXISTS group_game_scores(
+                        group_id INTEGER NOT NULL,
+                        user_id INTEGER NOT NULL,
+                        score INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(group_id,user_id)
+                    )
+                """)
+
+    def _leaderboard(self, group_id):
+        group_id = int(group_id)
+        if group_id not in self.leaderboards:
+            if self.db_path:
+                with sqlite3.connect(self.db_path) as db:
+                    rows = db.execute(
+                        "SELECT user_id,score FROM group_game_scores WHERE group_id=?",
+                        (group_id,),
+                    ).fetchall()
+                self.leaderboards[group_id] = {int(uid): int(score) for uid, score in rows}
+            else:
+                self.leaderboards[group_id] = {}
+        return self.leaderboards[group_id]
+
+    def _record_score(self, group_id, user_id):
+        board = self._leaderboard(group_id)
+        if self.db_path:
+            with sqlite3.connect(self.db_path) as db:
+                db.execute("""
+                    INSERT INTO group_game_scores(group_id,user_id,score) VALUES(?,?,1)
+                    ON CONFLICT(group_id,user_id) DO UPDATE SET score=score+1
+                """, (int(group_id), int(user_id)))
+            board[user_id] = board.get(user_id, 0) + 1
+        else:
+            board[user_id] = board.get(user_id, 0) + 1
+        return board[user_id]
 
     @staticmethod
     def _normalize_answer(value: str) -> str:
@@ -104,7 +143,7 @@ class GroupPartyGames:
             return f"🎯 بازی {kind} شروع شد!\n{data['question']}\nبرای شرکت .party join و سپس .party answer پاسخ"
         if not session:
             if verb == "top":
-                board = self.leaderboards.get(group_id, {})
+                board = self._leaderboard(group_id)
                 rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
                 return "🏆 جدول امتیازهای گروه:\n" + ("\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
             if verb == "status":
@@ -125,9 +164,7 @@ class GroupPartyGames:
             accepted = {self._normalize_answer(item) for item in session["answers"]}
             if normalized not in accepted:
                 return "❌ پاسخ درست نیست؛ دوباره تلاش کن."
-            board = self.leaderboards.setdefault(group_id, {})
-            board[user_id] = board.get(user_id, 0) + 1
-            winner_score = board[user_id]
+            winner_score = self._record_score(group_id, user_id)
             self.sessions.pop(group_id, None)
             return (f"✅ پاسخ درست بود!\n🏆 برنده: {user_id} | امتیاز کل: {winner_score}\n"
                     "برای دور بعد .party start یا جدول .party top")
@@ -136,7 +173,7 @@ class GroupPartyGames:
             rows = [f"{uid}: {score}" for uid, score in sorted(scores.items(), key=lambda item: (-item[1], str(item[0])))]
             return f"🎮 شرکت‌کنندگان: {len(session['players'])}\n" + ("\n".join(rows) if rows else "هنوز امتیازی ثبت نشده.")
         if verb == "top":
-            board = self.leaderboards.get(group_id, {})
+            board = self._leaderboard(group_id)
             rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
             return "🏆 جدول امتیازهای گروه:\n" + ("\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
         if verb == "stop":
