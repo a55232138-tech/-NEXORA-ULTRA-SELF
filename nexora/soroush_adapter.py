@@ -108,7 +108,10 @@ def _panel(registry) -> str:
         "│ .copy شناسه  کپی پیام پاسخ‌داده‌شده\n"
         "│ .forward شناسه  فوروارد پیام پاسخ‌داده‌شده\n"
         "├─ 🛠 ابزارهای متن\n"
-        "│ .tools  فهرست ابزارها\n"
+        "│ .tools  فهرست ابزارها\n"        "│ .ai پرسش  دستیار هوشمند (نیازمند API Key)\n"
+        "│ .summarize  خلاصه‌سازی پیام پاسخ‌داده‌شده\n"
+        "│ .translate  ترجمه پیام پاسخ‌داده‌شده\n"
+        "│ .rewrite  بازنویسی پیام پاسخ‌داده‌شده\n"
         "│ .count متن  آمار متن\n"
         "│ .reverse متن  برعکس متن\n"
         "│ .style bold متن  استایل متن\n"
@@ -280,6 +283,25 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             response = f"⏰ یادآور #{reminder_id} در همین گفتگو ثبت شد."
                         except ValueError:
                             response = "❌ تاریخ نامعتبر است؛ قالب YYYY-MM-DDTHH:MM را استفاده کن."
+            elif command in {".ai", ".summarize", ".translate", ".rewrite"}:
+                from nexora.ai_tools import generate_response, AIConfigurationError, AIRequestError
+                prompt = args
+                if not prompt and command != ".ai":
+                    quoted = await message.get_reply_message()
+                    prompt = (getattr(quoted, "raw_text", None) or getattr(quoted, "text", "") or "") if quoted else ""
+                if not prompt:
+                    response = "روش: .ai پرسش | یا روی پیام پاسخ بده و .summarize / .translate / .rewrite را بفرست."
+                else:
+                    instructions = {
+                        ".ai": "دستیار فارسی دقیق و کاربردی باش؛ اگر مطمئن نیستی شفاف بگو.",
+                        ".summarize": "متن زیر را به فارسی خلاصه کن و نکته‌های اصلی را نگه دار.",
+                        ".translate": "متن زیر را به فارسی روان ترجمه کن؛ اگر متن فارسی است به انگلیسی ترجمه کن.",
+                        ".rewrite": "متن زیر را با نگارش روان، حرفه‌ای و بدون تغییر معنا بازنویسی کن.",
+                    }[command]
+                    try:
+                        response = await asyncio.to_thread(generate_response, prompt, instructions)
+                    except (AIConfigurationError, AIRequestError, ValueError) as exc:
+                        response = f"❌ {exc}"
             elif command == ".giveaway":
                 if not getattr(message, "is_group", False):
                     response = "❌ قرعه‌کشی فقط داخل گروه اجرا می‌شود."
@@ -635,7 +657,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                     keyboard = [
                         [Button.text(".help"), Button.text(".status")],
                         [Button.text(".me"), Button.text(".dialogs")],
-                        [Button.text(".tools"), Button.text(".reminders")],
+                        [Button.text(".tools"), Button.text(".ai سلام")],
+                        [Button.text(".reminders"), Button.text(".giveaway status")],
                         [Button.text(".party help"), Button.text(".giveaway status")],
                         [Button.text(".clock status"), Button.text(".afkstatus")],
                     ]
