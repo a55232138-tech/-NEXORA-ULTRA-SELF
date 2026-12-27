@@ -16,6 +16,7 @@ from nexora.welcome import GroupWelcomeManager
 from nexora.profile_clock import ProfileClockManager
 from nexora.reminder_service import ReminderNotifier
 from nexora.giveaway import GiveawayManager
+from nexora.group_games import GroupTicTacToe
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -132,7 +133,10 @@ def _panel(registry) -> str:
         "│ .habit done شناسه  ثبت انجام امروز\n"
         "├─ 🎮 سرگرمی\n"
         "│ .games  فهرست بازی‌ها\n"
-        "│ .party help  بازی گروهی داوطلبانه\n"        "│ .giveaway start جایزه  ساخت قرعه‌کشی گروه\n"
+        "│ .party help  بازی گروهی داوطلبانه\n"
+        "│ .tttgroup start  ساخت دوز دو نفره گروه\n"
+        "│ .tttgroup join  ورود بازیکن دوم\n"
+        "│ .tttgroup move 1..9  حرکت در دوز\n"        "│ .giveaway start جایزه  ساخت قرعه‌کشی گروه\n"
         "│ .giveaway join  ثبت‌نام داوطلبانه\n"
         "│ .giveaway draw  قرعه‌کشی و اعلام برنده (مالک)\n"
         "│ .giveaway status  وضعیت و تعهد تصادفی\n"
@@ -178,6 +182,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
                          if productivity_store is not None else None)
     giveaway = GiveawayManager(getattr(productivity_store, "db_path", "nexora_data.sqlite3"))
+    group_ttt = GroupTicTacToe()
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
@@ -223,7 +228,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
-        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}giveaway".lower()}:
+        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}giveaway".lower(), f"{prefix}tttgroup".lower()}:
             return
         sender = (getattr(message, "sender_id", None)
                   or getattr(getattr(message, "from_user", None), "id", None)
@@ -234,6 +239,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             response = party_games.handle(message.chat_id, int(sender), args or "help")
         elif command.lower() == f"{prefix}poll".lower():
             response = polls.handle(message.chat_id, int(sender), args or "help")
+        elif command.lower() == f"{prefix}tttgroup".lower():
+            response = group_ttt.handle(message.chat_id, int(sender), args or "help")
         else:
             action, _, value = (args or "help").partition(" ")
             action = action.lower()
@@ -659,7 +666,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         [Button.text(".me"), Button.text(".dialogs")],
                         [Button.text(".tools"), Button.text(".ai سلام")],
                         [Button.text(".reminders"), Button.text(".giveaway status")],
-                        [Button.text(".party help"), Button.text(".giveaway status")],
+                        [Button.text(".party help"), Button.text(".tttgroup status")],
+                        [Button.text(".giveaway status"), Button.text(".clock status")],
                         [Button.text(".clock status"), Button.text(".afkstatus")],
                     ]
                     try:
