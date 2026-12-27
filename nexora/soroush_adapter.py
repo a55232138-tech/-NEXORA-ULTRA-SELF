@@ -177,7 +177,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     party_games = GroupPartyGames(getattr(productivity_store, 'db_path', None))
     polls = GroupPollManager()
     auto_reply = AutoReplyManager()
-    welcome = GroupWelcomeManager()
+    welcome = GroupWelcomeManager(getattr(productivity_store, 'db_path', None))
     profile_clock = ProfileClockManager()
     reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
                          if productivity_store is not None else None)
