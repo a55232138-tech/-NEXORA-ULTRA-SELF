@@ -15,6 +15,7 @@ from nexora.autoreply import AutoReplyManager
 from nexora.welcome import GroupWelcomeManager
 from nexora.profile_clock import ProfileClockManager
 from nexora.reminder_service import ReminderNotifier
+from nexora.giveaway import GiveawayManager
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -165,6 +166,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     profile_clock = ProfileClockManager()
     reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
                          if productivity_store is not None else None)
+    giveaway = GiveawayManager(getattr(productivity_store, "db_path", "nexora_data.sqlite3"))
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
@@ -210,7 +212,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
-        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower()}:
+        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}giveaway".lower()}:
             return
         sender = (getattr(message, "sender_id", None)
                   or getattr(getattr(message, "from_user", None), "id", None)
@@ -219,8 +221,22 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             response = "❌ شناسه شرکت‌کننده از رویداد سروش دریافت نشد؛ فرمان اجرا نشد."
         elif command.lower() == f"{prefix}party".lower():
             response = party_games.handle(message.chat_id, int(sender), args or "help")
-        else:
+        elif command.lower() == f"{prefix}poll".lower():
             response = polls.handle(message.chat_id, int(sender), args or "help")
+        else:
+            action, _, value = (args or "help").partition(" ")
+            action = action.lower()
+            if action in {"start", "draw", "cancel"}:
+                return
+            if action == "join":
+                joined = giveaway.join(message.chat_id, int(sender))
+                response = "✅ وارد قرعه‌کشی شدی." if joined else "قرعه‌کشی فعالی نیست یا قبلاً ثبت‌نام کرده‌ای."
+            elif action == "status":
+                state = giveaway.status(message.chat_id)
+                response = (f"🎁 {state['prize']} | شرکت‌کننده‌ها: {state['entrants']}\nتعهد بذر: {state['commitment']}"
+                            if state and state["status"] == "active" else "قرعه‌کشی فعالی وجود ندارد.")
+            else:
+                response = "🎁 برای شرکت: .giveaway join | وضعیت: .giveaway status"
         try:
             await message.reply(response)
         except Exception:
@@ -256,6 +272,43 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             response = f"⏰ یادآور #{reminder_id} در همین گفتگو ثبت شد."
                         except ValueError:
                             response = "❌ تاریخ نامعتبر است؛ قالب YYYY-MM-DDTHH:MM را استفاده کن."
+            elif command == ".giveaway":
+                if not getattr(message, "is_group", False):
+                    response = "❌ قرعه‌کشی فقط داخل گروه اجرا می‌شود."
+                else:
+                    action, _, value = args.partition(" ")
+                    action = action.lower()
+                    owner_id = getattr(message, "sender_id", None)
+                    if owner_id is None:
+                        me = await client.get_me()
+                        owner_id = getattr(me, "id", None)
+                    if owner_id is None:
+                        response = "❌ شناسه مالک از سروش دریافت نشد."
+                    elif action == "start":
+                        try:
+                            commitment = giveaway.create(message.chat_id, int(owner_id), value)
+                            response = ("🎁 قرعه‌کشی ساخته شد.\nجایزه: " + value.strip() +
+                                        "\nبرای شرکت: .giveaway join\nتعهد بذر تصادفی (SHA-256): " + commitment)
+                        except ValueError as exc:
+                            response = f"❌ {exc}"
+                    elif action == "draw":
+                        try:
+                            result = giveaway.draw(message.chat_id, int(owner_id))
+                            response = (f"🏆 برنده: {result['winner_id']}\nجایزه: {result['prize']}\n"
+                                        f"تعداد شرکت‌کننده: {len(result['entrants'])}\n"
+                                        f"تعهد: {result['commitment']}\nبذر افشاشده برای راستی‌آزمایی: {result['seed']}")
+                        except (ValueError, PermissionError, RuntimeError) as exc:
+                            response = f"❌ {exc}"
+                    elif action == "cancel":
+                        response = "🛑 قرعه‌کشی لغو شد." if giveaway.cancel(message.chat_id, int(owner_id)) else "قرعه‌کشی فعالی برای لغو نیست یا مالک آن نیستی."
+                    elif action == "status":
+                        state = giveaway.status(message.chat_id)
+                        response = (f"🎁 {state['prize']} | وضعیت: {state['status']} | شرکت‌کننده‌ها: {state['entrants']}\nتعهد: {state['commitment']}"
+                                    if state else "قرعه‌کشی‌ای ثبت نشده است.")
+                    elif action == "join":
+                        response = "✅ ثبت‌نام شدی." if giveaway.join(message.chat_id, int(owner_id)) else "ثبت‌نام انجام نشد."
+                    else:
+                        response = "روش: .giveaway start جایزه | .giveaway draw | .giveaway cancel | .giveaway status"
             elif command == ".repeat":
                 if not getattr(message, "is_group", False):
                     response = "❌ زمان‌بندی تکرار فقط داخل گروه فعال می‌شود."
