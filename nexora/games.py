@@ -60,6 +60,7 @@ class GroupPartyGames:
         ("آب در فشار معمولی در چند درجه سانتی‌گراد می‌جوشد؟", ("100", "۱۰۰", "صد")),
     )
     WORDS = (("کتابخانه", "جایی برای نگهداری و امانت کتاب"), ("باران", "از ابرها می‌بارد"), ("آفتاب", "روشنایی روز"))
+    SCRAMBLE_WORDS = (("کتاب", "چیزی برای خواندن"), ("باران", "از ابرها می‌بارد"), ("مدرسه", "محل درس خواندن"), ("سروش", "یک پیام‌رسان ایرانی"))
 
     def __init__(self, db_path=None):
         self.sessions = {}
@@ -123,8 +124,8 @@ class GroupPartyGames:
                     ".party status — امتیازها\n.party top — جدول رتبه‌بندی\n.party stop — توقف (فقط سازنده)")
         if verb == "start":
             kind = value.lower()
-            if kind not in {"quiz", "math", "word"}:
-                return "نوع بازی: quiz یا math یا word"
+            if kind not in {"quiz", "math", "word", "scramble"}:
+                return "نوع بازی: quiz یا math یا word یا scramble"
             if session:
                 return "در این گروه یک بازی فعال است؛ ابتدا تمام یا متوقفش کنید."
             if kind == "quiz":
@@ -133,9 +134,17 @@ class GroupPartyGames:
             elif kind == "math":
                 a, b = random.randint(2, 20), random.randint(2, 12)
                 data = {"question": f"{a} × {b} چند می‌شود؟", "answers": (str(a*b),)}
-            else:
+            elif kind == "word":
                 word, hint = random.choice(self.WORDS)
                 data = {"question": f"کلمه چند حرفی: {len(word)} حرف\nراهنما: {hint}", "answers": (word.casefold(),)}
+            else:
+                word, hint = random.choice(self.SCRAMBLE_WORDS)
+                letters = list(word)
+                random.shuffle(letters)
+                scrambled = "".join(letters)
+                if scrambled == word and len(word) > 1:
+                    scrambled = scrambled[1:] + scrambled[0]
+                data = {"question": f"حروف به‌هم‌ریخته: {scrambled}\nراهنما: {hint}", "answers": (word.casefold(),)}
             self.sessions[group_id] = {
                 "kind": kind, "owner": user_id, "players": {user_id},
                 "scores": {}, "question": data["question"], "answers": data["answers"],
@@ -147,7 +156,7 @@ class GroupPartyGames:
                 rows = sorted(board.items(), key=lambda item: (-item[1], str(item[0])))[:10]
                 return "🏆 جدول امتیازهای گروه:\n" + ("\n".join(f"{i}. {uid}: {score}" for i, (uid, score) in enumerate(rows, 1)) if rows else "هنوز امتیازی ثبت نشده.")
             if verb == "status":
-                if self.leaderboards.get(group_id):
+                if self._leaderboard(group_id):
                     return self.handle(group_id, user_id, "top")
                 return "بازی فعالی نیست؛ برای شروع .party start quiz را بزن."
             return "بازی فعالی نیست؛ برای شروع .party start quiz را بزن."
