@@ -2,6 +2,7 @@
 class GroupWelcomeManager:
     def __init__(self):
         self.messages = {}
+        self.goodbyes = {}
 
     def set(self, group_id: int, text: str) -> None:
         text = text.strip()
