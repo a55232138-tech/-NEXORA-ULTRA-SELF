@@ -28,3 +28,16 @@ def test_poll_limits_options_and_group_isolation():
     polls.handle(4, 1, "create پرسش؟|الف|ب")
     assert "یک نظرسنجی فعال" in polls.handle(4, 2, "create پرسش دوم؟|ج|د")
     assert "نظرسنجی فعالی وجود ندارد" in polls.handle(5, 2, "results")
+
+
+def test_group_poll_and_votes_survive_restart(tmp_path):
+    path = tmp_path / "polls.sqlite3"
+    first = GroupPollManager(path)
+    first.handle(50, 1, "create پرسش پایدار؟|الف|ب")
+    first.handle(50, 20, "vote 2")
+    reopened = GroupPollManager(path)
+    assert "ب — 1 رأی" in reopened.handle(50, 2, "results")
+    assert "بسته شد" in reopened.handle(50, 1, "close")
+    reopened_again = GroupPollManager(path)
+    assert "ب — 1 رأی" in reopened_again.handle(50, 2, "results")
+    assert "بسته شده" in reopened_again.handle(50, 20, "vote 1")
