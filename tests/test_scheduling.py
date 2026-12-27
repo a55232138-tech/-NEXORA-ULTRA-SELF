@@ -38,3 +38,26 @@ def test_scheduled_message_is_delivered_and_removed():
         assert sent == [(9, "scheduled")]
         assert manager.status(9) is None
     asyncio.run(scenario())
+
+
+def test_scheduled_jobs_persist_and_restore_after_restart(tmp_path):
+    async def scenario():
+        path = tmp_path / "scheduled.sqlite3"
+        async def sender(_chat_id, _text):
+            raise AssertionError("far-future test job must not be sent")
+        first = ScheduledMessageManager(sender, path)
+        first.schedule(77, datetime.now().astimezone() + timedelta(hours=2), "پیام پایدار")
+        first.shutdown()
+
+        reopened = ScheduledMessageManager(sender, path)
+        restored_status = reopened.status(77)
+        assert restored_status is not None
+        assert restored_status.text == "پیام پایدار"
+        assert restored_status.task is None
+        assert reopened.restore() == 1
+        assert reopened.status(77).task is not None
+        assert reopened.cancel(77)
+        assert reopened.status(77) is None
+        reopened.shutdown()
+
+    asyncio.run(scenario())
