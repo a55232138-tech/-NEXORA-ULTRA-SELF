@@ -20,11 +20,11 @@ def test_group_welcome_message_sends_on_new_member_event(monkeypatch):
         def run_until_disconnected(self):
             pass
 
-    me_filter, join_filter = object(), object()
+    me_filter, join_filter, left_filter = object(), object(), object()
     fake_module = types.ModuleType("spluspy")
     fake_module.SoroushClient = FakeClient
     fake_module.filters = types.SimpleNamespace(
-        me=me_filter, group=object(), private=object(), new_chat_members=join_filter
+        me=me_filter, group=object(), private=object(), new_chat_members=join_filter, left_chat_member=left_filter
     )
     monkeypatch.setitem(sys.modules, "spluspy", fake_module)
     run_soroush("test-session", ".", lambda _raw: None)
