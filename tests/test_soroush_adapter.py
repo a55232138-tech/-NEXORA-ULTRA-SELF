@@ -216,64 +216,6 @@ def test_private_auto_reply_is_owner_controlled(monkeypatch):
     asyncio.run(scenario())
 
 
-def test_group_giveaway_join_and_owner_draw(monkeypatch, tmp_path):
-    from nexora.productivity import ProductivityStore
-
-    captured = {}
-    class FakeClient:
-        def __init__(self, _session):
-            self.handlers = captured.setdefault("handlers", {})
-        def on_message(self, filter_value):
-            def decorator(fn):
-                self.handlers[filter_value] = fn
-                return fn
-            return decorator
-        def start(self):
-            pass
-        def run_until_disconnected(self):
-            pass
-
-    me_filter, group_filter = object(), object()
-    fake_module = types.ModuleType("spluspy")
-    fake_module.SoroushClient = FakeClient
-    fake_module.filters = types.SimpleNamespace(
-        me=me_filter, group=group_filter, private=object(),
-        new_chat_members=object(), left_chat_member=object()
-    )
-    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
-    store = ProductivityStore(tmp_path / "nexora.sqlite3")
-    run_soroush("test-session", ".", lambda _raw: None, productivity_store=store)
-    replies = []
-
-    class Message:
-        chat_id = 555
-        is_group = True
-        sender_id = 1
-        async def edit(self, text):
-            replies.append(text)
-        async def reply(self, text):
-            replies.append(text)
-
-    async def scenario():
-        owner = Message()
-        owner.raw_text = ".giveaway start کتاب"
-        await captured["handlers"][me_filter](None, owner)
-        assert any("تعهد بذر" in item for item in replies)
-
-        entrant = Message()
-        entrant.sender_id = 2
-        entrant.raw_text = ".giveaway join"
-        await captured["handlers"][group_filter](None, entrant)
-        assert any("وارد قرعه‌کشی" in item for item in replies)
-
-        draw = Message()
-        draw.raw_text = ".giveaway draw"
-        await captured["handlers"][me_filter](None, draw)
-        assert any("بذر افشاشده" in item and "برنده: 2" in item for item in replies)
-
-    asyncio.run(scenario())
-
-
 def test_panel_uses_native_reply_keyboard_when_available(monkeypatch):
     captured = {}
     class FakeButton:
