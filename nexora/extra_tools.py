@@ -303,7 +303,7 @@ def wrap_text(text: str, width: int = 72) -> str:
     import textwrap
     if not 10 <= width <= 240:
         raise ValueError("عرض باید بین ۱۰ تا ۲۴۰ باشد.")
-    return "\\n".join(textwrap.wrap(text, width=width, replace_whitespace=False,
+    return "\n".join(textwrap.wrap(text, width=width, replace_whitespace=False,
                                       drop_whitespace=True, break_long_words=False))
 
 
@@ -330,7 +330,7 @@ def shuffle_lines(text: str) -> str:
     import random
     rows = text.splitlines()
     random.shuffle(rows)
-    return "\\n".join(rows)
+    return "\n".join(rows)
 
 
 def html_escape(text: str) -> str:
@@ -376,14 +376,14 @@ def markdown_table(text: str) -> str:
     header = "| " + " | ".join(normalized[0]) + " |"
     divider = "| " + " | ".join("---" for _ in range(width)) + " |"
     body = ["| " + " | ".join(row) + " |" for row in normalized[1:]]
-    return "\\n".join([header, divider, *body])
+    return "\n".join([header, divider, *body])
 
 
 def text_diff(left: str, right: str) -> str:
     import difflib
     diff = difflib.unified_diff(left.splitlines(), right.splitlines(),
                                 fromfile="قبل", tofile="بعد", lineterm="")
-    result = "\\n".join(diff)
+    result = "\n".join(diff)
     return result or "تفاوتی پیدا نشد."
 
 
@@ -465,11 +465,11 @@ def urlsafe_base64_decode(text: str) -> str:
 
 
 def trim_lines(text: str) -> str:
-    return "\\n".join(line.strip() for line in text.splitlines())
+    return "\n".join(line.strip() for line in text.splitlines())
 
 
 def reverse_lines(text: str) -> str:
-    return "\\n".join(text.splitlines()[::-1])
+    return "\n".join(text.splitlines()[::-1])
 
 
 def validate_json(text: str) -> str:
@@ -482,4 +482,4 @@ def validate_json(text: str) -> str:
 
 
 def count_paragraphs(text: str) -> int:
-    return len([part for part in re.split(r"\\n\\s*\\n", text.strip()) if part.strip()]) if text.strip() else 0
+    return len([part for part in re.split(r"\n\\s*\n", text.strip()) if part.strip()]) if text.strip() else 0
