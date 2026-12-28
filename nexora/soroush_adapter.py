@@ -42,7 +42,7 @@ PERSIAN_COMMAND_ALIASES = {
     "انتخاب": "choose", "عددتصادفی": "randint", "شیرخط": "coin",
     "گوی": "8ball", "درهمریزی": "scramble", "آمارمتن": "wordlines",
     "بدوننشانه": "nopunct", "حروفمتناوب": "altcase",
-    "شناسهوب": "slug", "قرینه": "palindrome", "بازکردنشانزده": "unhex",
+    "اسلاگ": "slug", "قرینه": "palindrome", "بازکردنشانزده": "unhex",
     "جیسونکلید": "kvjson", "اثرمتن": "fingerprint", "شکستنخط": "wrap",
     "حذفخطخالی": "noblank", "وارونواژه": "revwords", "عنوانی": "title",
     "جمله": "sentence", "فراوانینویسه": "chars", "حروفاول": "initials",
