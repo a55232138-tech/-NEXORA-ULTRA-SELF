@@ -427,10 +427,10 @@ def test_persian_aliases_dispatch_to_implemented_core_tools():
         ("فراوانی", "سیب سیب گلابی", "سیب: 2"),
         ("قرینه", "level", "بله"),
         ("بازکردنشانزده", "6869", "hi"),
-        ("حذفخطخالی", "اول\\n\\nدوم", "اول\\nدوم"),
+        ("حذفخطخالی", "اول\n\nدوم", "اول\nدوم"),
         ("وارونواژه", "یک دو سه", "سه دو یک"),
         ("جمله", "sALAM dONYA", "Salam donya"),
-        ("تکرارمتن", "2|سلام", "سلام\\nسلام"),
+        ("تکرارمتن", "2|سلام", "سلام\nسلام"),
     ]
     for alias, args, expected in cases:
         command = _normalize_command(alias) + (" " + args if args else "")
