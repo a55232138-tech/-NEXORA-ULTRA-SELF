@@ -137,99 +137,99 @@ async def _account_command(client, message, raw: str):
     return None
 
 
-def _panel(registry) -> str:
-    return (
-        "╭━━━━ ⚡ NEXORA ULTRA ━━━━╮\n"
-        "│ پنل سلف شخصی سروش‌پلاس | فرمان‌های فارسی و انگلیسی\n"
-        "├─ 🧭 عمومی\n"
-        "│ .help  راهنمای کامل فرمان‌ها\n"
-        "│ .status  وضعیت هسته\n"
-        "│ .ping  تست پاسخ‌گویی\n"
-        "├─ 👤 حساب و گفتگو\n"
-        "│ .afk متن  پاسخ خودکار پیوی\n"
-        "│ .back  خاموش کردن پاسخ خودکار\n"
-        "│ .afkstatus  وضعیت پاسخ خودکار\n"
-        "│ .clock name|پیشوند  ساعت نام پروفایل\n"
-        "│ .clock bio|پیشوند  ساعت بیو\n"
-        "│ .clock status  وضعیت ساعت\n"
-        "│ .clock off  خاموش کردن\n"
-        "│ .me  مشخصات حساب\n"
-        "│ .dialogs  فهرست گفتگوها\n"
-        "│ .createchannel عنوان|توضیحات  ساخت کانال\n"
-        "│ .creategroup عنوان|شناسه‌ها  ساخت گروه\n"
-        "│ .username نام  تغییر نام کاربری\n"
-        "│ .join لینک  پیوستن به گروه/کانال\n"
-        "│ .leave [شناسه]  خروج از گفتگو\n"
-        "│ .chatinfo  اطلاعات گفتگو\n"
-        "│ .userinfo شناسه  اطلاعات عمومی کاربر\n"
-        "│ .block شناسه  مسدودسازی یک کاربر\n"
-        "│ .unblock شناسه  رفع مسدودیت یک کاربر\n"
-        "│ .profile نام|بیو  ویرایش پروفایل\n"
-        "│ .archive شناسه  بایگانی گفتگو\n"
-        "│ .unarchive شناسه  بازگردانی گفتگو\n"
-        "│ .stt  تبدیل گفتار از فایل WAV پاسخ‌داده‌شده\n"
-        "│ .sendmedia مسیر|توضیح  ارسال رسانه\n"
-        "│ .senddoc مسیر|توضیح  ارسال به‌صورت فایل\n"
-        "│ .sendvoice مسیر|توضیح  ارسال یادداشت صوتی\n"
-        "│ .ocr [fas|eng]  استخراج متن از عکس پاسخ‌داده‌شده\n"
-        "│ .qr متن  ساخت و ارسال QR\n"
-        "│ .tts متن  تبدیل متن به ویس فارسی\n"
-        "│ .react ❤️  واکنش به پیام فرمان\n"
-        "│ .markread  علامت خواندن\n"
-        "│ .readall  خواندن همه پیام‌های گفتگو\n"
-        "│ .pin  سنجاق پیام فرمان\n"
-        "│ .delete  حذف پیام فرمان خودت\n"
-        "│ .copy شناسه  کپی پیام پاسخ‌داده‌شده\n"
-        "│ .forward شناسه  فوروارد پیام پاسخ‌داده‌شده\n"
-        "├─ 🛠 ابزارهای متن\n"
-        "│ .tools  فهرست ابزارها\n"        "│ .ai پرسش  دستیار هوشمند (نیازمند API Key)\n"
-        "│ .summarize  خلاصه‌سازی پیام پاسخ‌داده‌شده\n"
-        "│ .translate  ترجمه پیام پاسخ‌داده‌شده\n"
-        "│ .rewrite  بازنویسی پیام پاسخ‌داده‌شده\n"
-        "│ .count متن  آمار متن\n"
-        "│ .reverse متن  برعکس متن\n"
-        "│ .style bold متن  استایل متن\n"
-        "│ .b64enc متن  کدگذاری\n"
-        "│ .sha256 متن  هش متن\n"
-        "│ .jsonfmt JSON  قالب‌بندی JSON\n"
-        "│ .morse TEXT  تبدیل مورس\n"
-        "│ .password  ساخت رمز امن\n"
-        "│ .slug متن  شناسه URL\n"
-        "├─ 🗂 مدیریت شخصی\n"
-        "│ .note متن  ذخیره یادداشت\n"
-        "│ .task add متن  ثبت کار\n"
-        "│ .reminders  یادآورها\n"
-        "│ .remind YYYY-MM-DDTHH:MM متن  یادآور با اعلان\n"
-        "│ .bookmark add عنوان|URL  ذخیره نشانک\n"
-        "│ .snippet set نام|متن  ذخیره متن آماده\n"
-        "│ .habit add نام  ثبت عادت روزانه\n"
-        "│ .habit done شناسه  ثبت انجام امروز\n"
-        "├─ 🎮 سرگرمی\n"
-        "│ .games  فهرست بازی‌ها\n"
-        "│ .party help  بازی گروهی داوطلبانه\n"
-        "│ .tttgroup start  ساخت دوز دو نفره گروه\n"
-        "│ .tttgroup join  ورود بازیکن دوم\n"
-        "│ .tttgroup move 1..9  حرکت در دوز\n"        "│ .duel start rps|guess  بازی دونفره\n"
-        "│ .duel join / play  حرکت دو بازیکن\n"
-        "│ .party start quiz|math|word|scramble  شروع بازی\n"
-        "│ .party join  پیوستن به بازی\n"
-        "│ .party answer پاسخ  ثبت پاسخ\n"
-        "│ .party status  امتیازها\n"
-        "│ .party top  جدول رتبه‌بندی\n"
-        "│ .poll create پرسش|گزینه۱|گزینه۲  نظرسنجی\n"
-        "│ .poll vote شماره  ثبت رأی\n"
-        "│ .poll results  نتیجه\n"
-        "│ .poll close  بستن توسط سازنده\n"
-        "│ .party stop  توقف توسط سازنده\n"
-        "├─ 🔁 زمان‌بندی گروه\n"
-        "│ .repeat 10|متن  تکرار هر ۱۰ دقیقه\n"
-        "│ .repeat status  وضعیت\n"
-        "│ .repeat stop  توقف\n"
-        "│ .schedule تاریخ|متن  زمان‌بندی پیام گروه/کانال\n"
-        "│ .schedule status  وضعیت\n"
-        "│ .schedule stop  لغو\n"
-        "╰─ برای کپی، فرمان هر خط را انتخاب کن."
-    )
+def _panel(section: str = "") -> str:
+    """Short Persian command hub; each button opens one focused section."""
+    pages = {
+        "": (
+            "⚡ NEXORA ULTRA\n"
+            "سلف شخصی؛ سریع، جمع‌وجور، حرفه‌ای.\n\n"
+            "👤 .پنل حساب   حساب و گفتگوها\n"
+            "🎙 .پنل رسانه   ویس، عکس و فایل\n"
+            "🧠 .پنل هوش     هوش مصنوعی\n"
+            "🛠 .پنل ابزار   ابزارهای متن\n"
+            "🎮 .پنل بازی    بازی و رقابت\n"
+            "📌 .پنل شخصی   یادداشت و کارها\n"
+            "⏱ .پنل زمان    ساعت و زمان‌بندی\n\n"
+            "✨ .help راهنمای کامل | .status وضعیت"
+        ),
+        "حساب": (
+            "👤 حساب و گفتگو\n"
+            ".me مشخصات | .dialogs گفتگوها\n"
+            ".profile نام|بیو ویرایش پروفایل\n"
+            ".username نام تغییر نام کاربری\n"
+            ".chatinfo اطلاعات گفتگو | .userinfo شناسه\n"
+            ".join لینک پیوستن | .leave خروج\n"
+            ".archive شناسه بایگانی | .unarchive شناسه\n"
+            ".block شناسه مسدود | .unblock شناسه رفع مسدودیت"
+        ),
+        "رسانه": (
+            "🎙 رسانه و پیام\n"
+            ".tts متن تبدیل متن به ویس\n"
+            ".stt روی فایل WAV پاسخ بده\n"
+            ".ocr روی عکس پاسخ بده\n"
+            ".qr متن ساخت QR\n"
+            ".sendmedia مسیر|توضیح ارسال رسانه\n"
+            ".senddoc مسیر|توضیح ارسال فایل\n"
+            ".sendvoice مسیر|توضیح ارسال ویس\n"
+            ".react ❤️ واکنش | .pin سنجاق | .readall خواندن"
+        ),
+        "هوش": (
+            "🧠 دستیار هوشمند\n"
+            ".ai پرسش پاسخ هوشمند\n"
+            ".summarize خلاصه‌سازی پیام\n"
+            ".translate ترجمه پیام\n"
+            ".rewrite بازنویسی پیام\n\n"
+            "برای فعال‌سازی، NEXORA_AI_API_KEY را تنظیم کن."
+        ),
+        "ابزار": (
+            "🛠 ابزارهای متن\n"
+            ".count .words .lines .chars آمار\n"
+            ".reverse .revwords .revlines وارونه‌سازی\n"
+            ".cleanws .trimlines .noblank پاک‌سازی\n"
+            ".b64enc .b64dec .base32 .unbase32 کدگذاری\n"
+            ".jsonfmt .jsonmin .jsoncheck پردازش JSON\n"
+            ".hashtags .mentions .urls .emails استخراج\n"
+            ".sha256 .fingerprint هش\n"
+            ".password .uuid .dice ابزار سریع\n"
+            "فهرست کامل: .tools"
+        ),
+        "بازی": (
+            "🎮 بازی و رقابت\n"
+            ".games فهرست بازی‌ها\n"
+            ".party help بازی چندنفره\n"
+            ".tttgroup start دوز دونفره\n"
+            ".duel start rps سنگ‌کاغذقیچی\n"
+            ".duel start guess حدس عدد\n"
+            ".poll create پرسش|گزینه۱|گزینه۲ نظرسنجی"
+        ),
+        "شخصی": (
+            "📌 مدیریت شخصی\n"
+            ".note متن یادداشت\n"
+            ".task add متن ثبت کار\n"
+            ".remind 2027-01-01T10:30 متن یادآور\n"
+            ".reminders فهرست یادآورها\n"
+            ".bookmark add عنوان|URL ذخیره لینک\n"
+            ".snippet set نام|متن متن آماده\n"
+            ".habit add نام ثبت عادت\n"
+            ".habit done شناسه ثبت انجام"
+        ),
+        "زمان": (
+            "⏱ ساعت و زمان‌بندی\n"
+            ".clock name|پیشوند ساعت نام\n"
+            ".clock bio|پیشوند ساعت بیو\n"
+            ".clock status وضعیت | .clock off خاموش\n"
+            ".afk متن پاسخ غیبت | .back بازگشت\n"
+            ".afkstatus وضعیت پاسخ خودکار\n"
+            ".repeat 10|متن تکرار محدود در گروه\n"
+            ".schedule تاریخ|متن زمان‌بندی گروه/کانال"
+        ),
+    }
+    key = (section or "").strip().lower()
+    aliases = {"home": "", "اصلی": "", "خانه": "", "ابزارها": "ابزار", "بازیها": "بازی"}
+    key = aliases.get(key, key)
+    if key not in pages:
+        return "❔ بخش پیدا نشد.\n.پنل برای صفحه اصلی"
+    return "╭─ ⚡ NEXORA ULTRA\n" + pages[key] + "\n╰─ .پنل بازگشت به خانه"
 
 def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None], timezone_name: str = "Asia/Tehran", productivity_store=None) -> None:
     try:
@@ -683,7 +683,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         except (ValueError, TypeError) as exc:
                             response = f"❌ {exc}"
             elif command in {".panel", ".menu"}:
-                response = _panel(None)
+                response = _panel(args.strip())
             elif command == ".tools":
                 response = ("🧰 ابزارهای متن و داده:\n.count متن\n.reverse متن\n.clean متن\n"
                             ".style bold متن\n.urlenc متن\n.urldec متن\n.b64enc متن\n.b64dec متن\n.sha256 متن\n"
@@ -705,12 +705,11 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 # commands keep the compact edit-in-place behavior.
                 if command in {".panel", ".menu"} and Button is not None:
                     keyboard = [
-                        [Button.text(".راهنما"), Button.text(".وضعیت")],
-                        [Button.text(".مشخصات"), Button.text(".گفتگوها")],
-                        [Button.text(".ابزارها"), Button.text(".هوش سلام")],
-                        [Button.text(".یادآورها"), Button.text(".وضعیتغیبت")],
-                        [Button.text(".بازیگروهی help"), Button.text(".دوز status")],
-                        [Button.text(".ساعت status"), Button.text(".بازی")],
+                        [Button.text(".پنل حساب"), Button.text(".پنل رسانه")],
+                        [Button.text(".پنل هوش"), Button.text(".پنل ابزار")],
+                        [Button.text(".پنل بازی"), Button.text(".پنل شخصی")],
+                        [Button.text(".پنل زمان"), Button.text(".راهنما")],
+                        [Button.text(".وضعیت"), Button.text(".بازی")],
                     ]
                     await _edit_and_expire(message, response, buttons=keyboard)
                 else:
