@@ -16,7 +16,7 @@ from nexora.welcome import GroupWelcomeManager
 from nexora.profile_clock import ProfileClockManager
 from nexora.reminder_service import ReminderNotifier
 from nexora.giveaway import GiveawayManager
-from nexora.group_games import GroupTicTacToe
+from nexora.group_games import GroupTicTacToe, TwoPlayerDuel
 
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
@@ -209,7 +209,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
                          if productivity_store is not None else None)
     giveaway = GiveawayManager(getattr(productivity_store, "db_path", "nexora_data.sqlite3"))
-    group_ttt = GroupTicTacToe()
+    group_ttt = GroupTicTacToe()\n    duels = TwoPlayerDuel()
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
@@ -255,7 +255,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
-        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}giveaway".lower(), f"{prefix}tttgroup".lower()}:
+        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}giveaway".lower(), f"{prefix}tttgroup".lower(), f"{prefix}duel".lower()}:
             return
         sender = (getattr(message, "sender_id", None)
                   or getattr(getattr(message, "from_user", None), "id", None)
