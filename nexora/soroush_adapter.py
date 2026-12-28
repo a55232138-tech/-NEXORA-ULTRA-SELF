@@ -22,6 +22,30 @@ MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
 
 
+async def _delete_after(message, delay: int = 60) -> None:
+    """Delete a command/result message after its short-lived display window."""
+    await asyncio.sleep(delay)
+    try:
+        await message.delete()
+    except Exception:
+        logging.debug("Timed message cleanup failed", exc_info=True)
+
+
+async def _edit_and_expire(message, text: str, buttons=None, delay: int = 60) -> None:
+    """Edit the command in place, then remove it after one minute."""
+    try:
+        if buttons is None:
+            await message.edit(text)
+        else:
+            await message.edit(text, buttons=buttons)
+        asyncio.create_task(_delete_after(message, delay))
+    except Exception:
+        logging.exception("Could not edit command; falling back to a temporary reply")
+        sent = await message.reply(text, **({"buttons": buttons} if buttons is not None else {}))
+        if sent is not None and hasattr(sent, "delete"):
+            asyncio.create_task(_delete_after(sent, delay))
+
+
 async def _account_command(client, message, raw: str):
     command, _, args = raw.partition(" ")
     args = args.strip()
@@ -673,21 +697,13 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         [Button.text(".party help"), Button.text(".tttgroup status")],
                         [Button.text(".giveaway status"), Button.text(".clock status")],
                     ]
-                    try:
-                        await message.edit(response, buttons=keyboard)
-                    except Exception:
-                        logging.exception("Could not edit panel with buttons; falling back to reply")
-                        await message.reply(response, buttons=keyboard)
+                    await _edit_and_expire(message, response, buttons=keyboard)
                 else:
-                    try:
-                        await message.edit(response)
-                    except Exception:
-                        logging.exception("Could not edit command; falling back to reply")
-                        await message.reply(response)
+                    await _edit_and_expire(message, response)
         except Exception:
             logging.exception("Soroush command failed: %s", command)
             try:
-                await message.edit("❌ اجرای فرمان ناموفق بود؛ جزئیات در nexora.log ثبت شد.")
+                await _edit_and_expire(message, "❌ اجرای فرمان ناموفق بود؛ جزئیات در nexora.log ثبت شد.")
             except Exception:
                 logging.exception("Could not edit command message")
 
