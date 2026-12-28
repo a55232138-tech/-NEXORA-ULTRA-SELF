@@ -465,3 +465,32 @@ def test_panel_has_compact_sections_and_short_navigation():
 
 def test_panel_unknown_section_returns_helpful_fallback():
     assert "بخش پیدا نشد" in _panel("ناموجود")
+
+
+def test_adapter_supports_real_spluspy_2211_client_export(monkeypatch):
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, session):
+            captured["session"] = session
+        def on_message(self, _filter):
+            return lambda fn: fn
+        def start(self):
+            captured["started"] = True
+        def run_until_disconnected(self):
+            captured["running"] = True
+
+    fake_module = types.ModuleType("spluspy")
+    fake_module.Client = FakeClient
+    fake_module.filters = types.SimpleNamespace(
+        me=object(), group=object(), private=object(),
+        new_chat_members=object(), left_chat_member=object()
+    )
+    fake_module.Button = None
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+
+    run_soroush("real-api-session", ".", lambda _line: None)
+
+    assert captured["session"] == "real-api-session"
+    assert captured["started"] is True
+    assert captured["running"] is True
