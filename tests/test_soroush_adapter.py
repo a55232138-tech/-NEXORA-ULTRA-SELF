@@ -400,6 +400,19 @@ def test_group_ttt_commands_are_routed_to_group_members(monkeypatch):
         await captured["handlers"][group_filter](None, msg)
         assert any("بازیکنان" in item for item in replies)
         assert any("نوبت: 1" in item for item in replies)
+        msg.sender_id = 1
+        msg.raw_text = ".duel start rps"
+        await captured["handlers"][group_filter](None, msg)
+        msg.sender_id = 2
+        msg.raw_text = ".duel join"
+        await captured["handlers"][group_filter](None, msg)
+        msg.sender_id = 1
+        msg.raw_text = ".duel play rock"
+        await captured["handlers"][group_filter](None, msg)
+        msg.sender_id = 2
+        msg.raw_text = ".duel play scissors"
+        await captured["handlers"][group_filter](None, msg)
+        assert any("برنده: 1" in item for item in replies)
 
     asyncio.run(scenario())
 
