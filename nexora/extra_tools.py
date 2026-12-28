@@ -489,17 +489,17 @@ def count_paragraphs(text: str) -> int:
 
 
 def extract_hashtags(text: str) -> str:
-    values = re.findall(r"(?<!\\w)#[\\w\\u0600-\\u06FF]+", text, flags=re.UNICODE)
-    return "\\n".join(dict.fromkeys(values)) or "هشتگی پیدا نشد."
+    values = re.findall(r"(?<!\w)#[\w\u0600-\u06FF]+", text, flags=re.UNICODE)
+    return "\n".join(dict.fromkeys(values)) or "هشتگی پیدا نشد."
 
 
 def extract_mentions(text: str) -> str:
-    values = re.findall(r"(?<![\\w@])@[A-Za-z0-9_]{2,32}", text)
+    values = re.findall(r"(?<![\w@])@[A-Za-z0-9_]{2,32}", text)
     return "\\n".join(dict.fromkeys(values)) or "منشن معتبری پیدا نشد."
 
 
 def count_unique_words(text: str) -> int:
-    return len({word.casefold() for word in re.findall(r"[^\\W_]+", text, flags=re.UNICODE)})
+    return len({word.casefold() for word in re.findall(r"[^\W_]+", text, flags=re.UNICODE)})
 
 
 def count_sentences(text: str) -> int:
