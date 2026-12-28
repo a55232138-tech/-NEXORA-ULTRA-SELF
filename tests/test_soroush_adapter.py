@@ -3,6 +3,7 @@ import sys
 import types
 
 from nexora.soroush_adapter import run_soroush, _normalize_command
+from nexora.core import build_registry
 
 
 def test_adapter_registers_owner_only_handler_and_dispatches(monkeypatch):
@@ -416,3 +417,22 @@ def test_persian_command_aliases_normalize_to_real_commands():
     assert _normalize_command("دوز") == ".tttgroup"
     assert _normalize_command("رقابت") == ".duel"
     assert _normalize_command("translate") == ".translate"
+
+
+
+def test_persian_aliases_dispatch_to_implemented_core_tools():
+    registry = build_registry()
+    cases = [
+        ("محاسبه", "3*7", "21"),
+        ("فراوانی", "سیب سیب گلابی", "سیب: 2"),
+        ("قرینه", "level", "بله"),
+        ("بازکردنشانزده", "6869", "hi"),
+        ("حذفخطخالی", "اول\\n\\nدوم", "اول\\nدوم"),
+        ("وارونواژه", "یک دو سه", "سه دو یک"),
+        ("جمله", "sALAM dONYA", "Salam donya"),
+        ("تکرارمتن", "2|سلام", "سلام\\nسلام"),
+    ]
+    for alias, args, expected in cases:
+        command = _normalize_command(alias) + (" " + args if args else "")
+        result = registry.dispatch(command, {"registry": registry})
+        assert expected in result, (alias, result)
