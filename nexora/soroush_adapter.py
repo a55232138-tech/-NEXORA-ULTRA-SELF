@@ -254,6 +254,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
 
     @client.on_message(filters.group)
     async def on_group_party_message(_client, message):
+        if getattr(message, "out", False):
+            return
         if reminder_notifier is not None:
             reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
@@ -306,11 +308,24 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         command = "." + command_token[len(prefix):].lower()
         args = raw[len(command_token):].strip()
         canonical_raw = "." + raw[len(prefix):]
-        if command in {".party", ".poll"}:
-            return
 
         try:
-            if command == ".remind":
+            if command in {".party", ".poll", ".tttgroup", ".duel"} and getattr(message, "is_group", False):
+                owner_id = getattr(message, "sender_id", None)
+                if owner_id is None:
+                    me = await client.get_me()
+                    owner_id = getattr(me, "id", None)
+                if owner_id is None:
+                    response = "❌ شناسه صاحب حساب از سروش دریافت نشد."
+                elif command == ".party":
+                    response = party_games.handle(message.chat_id, int(owner_id), args or "help")
+                elif command == ".poll":
+                    response = polls.handle(message.chat_id, int(owner_id), args or "help")
+                elif command == ".tttgroup":
+                    response = group_ttt.handle(message.chat_id, int(owner_id), args or "help")
+                else:
+                    response = duels.handle(message.chat_id, int(owner_id), args or "help")
+            elif command == ".remind":
                 if productivity_store is None:
                     response = "❌ ذخیره‌ساز یادآورها در دسترس نیست."
                 elif args.startswith("done "):
