@@ -24,6 +24,24 @@ MODEL_DIR = Path('models/vosk-fa')
 PERSIAN_COMMAND_ALIASES = {
     "راهنما": "help", "پنل": "panel", "منو": "menu", "وضعیت": "status",
     "پینگ": "ping", "ابزار": "tools", "ابزارها": "tools", "بازی": "games",
+    "محاسبه": "calc", "شمارش": "count", "برعکس": "reverse", "پاکسازی": "clean",
+    "سبک": "style", "کدگذاری": "b64enc", "بازگشایی": "b64dec", "هش": "sha256",
+    "فاصله": "cleanws", "تکراریها": "dedupe", "مرتبسازیخط": "sortlines",
+    "فراوانی": "freq", "مورس": "morse", "رمزمورس": "unmorse",
+    "چرخش۱۳": "rot13", "دودویی": "bin", "متندودویی": "unbin",
+    "شانزده": "hex", "قالبجیسون": "jsonfmt", "فشردهجیسون": "jsonmin",
+    "لینکها": "urls", "ایمیلها": "emails", "پنهان": "mask",
+    "سرواژه": "acronym", "رمز": "password", "شناسه": "uuid",
+    "تاس": "dice", "زمانجهانی": "utc", "کمل": "camel", "اسنیک": "snake",
+    "کیب": "kebab", "مرتبسازیواژه": "sortwords", "واژهیونیک": "uniquewords",
+    "درهمریزیخط": "shufflelines", "گریزhtml": "htmlesc",
+    "بازکردنhtml": "htmlunesc", "حذفhtml": "striphtml",
+    "دامنه": "domain", "اعتبارلینک": "isurl", "جدول": "mdtable",
+    "تفاوت": "diff", "خطوط": "lines", "واژهها": "words",
+    "پوشاندن": "redact", "نقلقول": "quote", "لغونقلقول": "unquote",
+    "انتخاب": "choose", "عددتصادفی": "randint", "شیرخط": "coin",
+    "گوی": "8ball", "درهمریزی": "scramble", "آمارمتن": "wordlines",
+    "بدوننشانه": "nopunct", "حروفمتناوب": "altcase",
     "مشخصات": "me", "گفتگوها": "dialogs", "پروفایل": "profile",
     "بایگانی": "archive", "بازگردانی": "unarchive", "پیوستن": "join",
     "ترک": "leave", "نامکاربری": "username", "کانال": "createchannel",
@@ -323,7 +341,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 if productivity_store is None:
                     response = "❌ ذخیره‌ساز یادآورها در دسترس نیست."
                 elif args.startswith("done "):
-                    response = dispatch(raw)
+                    response = dispatch(canonical_raw)
                 else:
                     due_text, sep, body = args.partition(" ")
                     if not sep or not body.strip():
