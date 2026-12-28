@@ -693,7 +693,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                             ".revwords متن\n.sortwords متن\n.uniquewords متن\n.shufflelines متن\n"
                             ".htmlesc متن\n.htmlunesc متن\n.striphtml متن\n.domain URL\n.isurl URL\n"
                             ".mdtable داده\n.diff قبل||بعد\n.lines متن\n.words متن\n.chars متن\n.redact متن\n"
-                            ".quote متن\n.unquote متن\n.choose گزینه۱، گزینه۲\n.kvjson key=value\n.fingerprint متن")
+                            ".quote متن\n.unquote متن\n.choose گزینه۱، گزینه۲\n.kvjson key=value\n.fingerprint متن\\n.base32 متن\\n.unbase32 کد\\n.b64url متن\\n.unb64url کد\\n.trimlines چندخط\\n.revlines چندخط\\n.jsoncheck JSON\\n.paragraphs متن")
             elif command in {".me", ".dialogs", ".profile", ".archive", ".unarchive"}:
                 response = await _account_command(client, message, canonical_raw)
             else:
