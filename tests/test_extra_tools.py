@@ -103,8 +103,8 @@ def test_new_commands_are_registered_and_dispatchable():
 
 
 def test_social_text_and_reading_analysis():
-    assert extra_tools.extract_hashtags("سلام #خبر #خبر #سروش") == "#خبر\\n#سروش"
-    assert extra_tools.extract_mentions("@alpha hello @beta @alpha") == "@alpha\\n@beta"
+    assert extra_tools.extract_hashtags("سلام #خبر #خبر #سروش") == "#خبر\n#سروش"
+    assert extra_tools.extract_mentions("@alpha hello @beta @alpha") == "@alpha\n@beta"
     assert extra_tools.count_unique_words("One one TWO") == 2
     assert extra_tools.count_sentences("سلام! خوبی؟ بله.") == 3
     assert "3 واژه" in extra_tools.estimated_reading_time("one two three")
