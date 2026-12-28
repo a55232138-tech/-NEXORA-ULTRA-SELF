@@ -434,3 +434,52 @@ def text_fingerprint(text: str) -> str:
     import hashlib
     normalized = normalize_whitespace(text).casefold()
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+
+def base32_encode(text: str) -> str:
+    import base64
+    return base64.b32encode(text.encode("utf-8")).decode("ascii")
+
+
+def base32_decode(text: str) -> str:
+    import base64
+    try:
+        return base64.b32decode(text.strip().upper(), casefold=True).decode("utf-8")
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError("ورودی Base32 معتبر نیست.") from exc
+
+
+def urlsafe_base64_encode(text: str) -> str:
+    import base64
+    return base64.urlsafe_b64encode(text.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def urlsafe_base64_decode(text: str) -> str:
+    import base64
+    try:
+        padded = text.strip() + "=" * (-len(text.strip()) % 4)
+        return base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError("ورودی Base64 URL-safe معتبر نیست.") from exc
+
+
+def trim_lines(text: str) -> str:
+    return "\\n".join(line.strip() for line in text.splitlines())
+
+
+def reverse_lines(text: str) -> str:
+    return "\\n".join(text.splitlines()[::-1])
+
+
+def validate_json(text: str) -> str:
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return f"نامعتبر ❌ — خط {exc.lineno}، ستون {exc.colno}"
+    kind = type(value).__name__
+    return f"JSON معتبر است ✅ (نوع ریشه: {kind})"
+
+
+def count_paragraphs(text: str) -> int:
+    return len([part for part in re.split(r"\\n\\s*\\n", text.strip()) if part.strip()]) if text.strip() else 0
