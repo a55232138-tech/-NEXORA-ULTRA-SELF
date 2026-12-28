@@ -435,6 +435,11 @@ def test_persian_aliases_dispatch_to_implemented_core_tools():
         ("پاکسازیخط", "  اول  \n دوم ", "اول\nدوم"),
         ("اعتبارجیسون", '{"ok":true}', "JSON معتبر"),
         ("پاراگراف", "اول\n\nدوم", "2"),
+        ("هشتگها", "سلام #خبر #سروش", "#خبر"),
+        ("منشنها", "@alpha @beta", "@alpha"),
+        ("واژهیکتا", "one one two", "2"),
+        ("جملهها", "اول! دوم؟", "2"),
+        ("زمانمطالعه", "one two three", "3 واژه"),
     ]
     for alias, args, expected in cases:
         command = _normalize_command(alias) + (" " + args if args else "")
