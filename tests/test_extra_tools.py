@@ -85,11 +85,11 @@ def test_new_encodings_and_text_helpers_roundtrip():
     value = "سلام Nexora?"
     assert extra_tools.base32_decode(extra_tools.base32_encode(value)) == value
     assert extra_tools.urlsafe_base64_decode(extra_tools.urlsafe_base64_encode(value)) == value
-    assert extra_tools.trim_lines("  a  \\n b ") == "a\\nb"
-    assert extra_tools.reverse_lines("one\\ntwo\\nthree") == "three\\ntwo\\none"
+    assert extra_tools.trim_lines("  a  \n b ") == "a\nb"
+    assert extra_tools.reverse_lines("one\ntwo\nthree") == "three\ntwo\none"
     assert extra_tools.validate_json('{"ok":true}').startswith("JSON معتبر")
     assert extra_tools.validate_json("{bad").startswith("نامعتبر")
-    assert extra_tools.count_paragraphs("one\\n\\ntwo") == 2
+    assert extra_tools.count_paragraphs("one\n\ntwo") == 2
 
 
 def test_new_commands_are_registered_and_dispatchable():
@@ -98,4 +98,4 @@ def test_new_commands_are_registered_and_dispatchable():
     encoded = registry.dispatch(".base32 سلام", context)
     assert registry.dispatch(".unbase32 " + encoded, context) == "سلام"
     assert registry.dispatch(".jsoncheck [1,2]", context).startswith("JSON معتبر")
-    assert registry.dispatch(".paragraphs اول\\n\\nدوم", context) == "2"
+    assert registry.dispatch(".paragraphs اول\n\nدوم", context) == "2"
