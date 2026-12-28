@@ -1,6 +1,8 @@
 """Opt-in two-player group tic-tac-toe."""
 from __future__ import annotations
 
+import random
+
 
 class GroupTicTacToe:
     WINS = ((0, 1, 2), (3, 4, 5), (6, 7, 8),
