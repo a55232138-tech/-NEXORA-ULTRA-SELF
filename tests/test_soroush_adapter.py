@@ -313,7 +313,7 @@ def test_panel_uses_native_reply_keyboard_when_available(monkeypatch):
 
     asyncio.run(captured["handlers"][me_filter](None, Message()))
     assert events
-    assert len(events[0][1]["buttons"]) == 5
+    assert len(events[0][1]["buttons"]) == 6
     assert events[0][1]["buttons"][0][0] == ("button", ".help")
 
 
@@ -365,6 +365,7 @@ def test_group_ttt_commands_are_routed_to_group_members(monkeypatch):
             def decorator(fn):
                 self.handlers[filter_value] = fn
                 return fn
+            return decorator
         def start(self): pass
         def run_until_disconnected(self): pass
 
