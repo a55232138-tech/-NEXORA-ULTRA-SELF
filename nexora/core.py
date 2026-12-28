@@ -41,9 +41,37 @@ class CommandRegistry:
             return "❌ اجرای فرمان با خطا روبه‌رو شد؛ جزئیات در فایل لاگ ثبت شد."
 
     def help_text(self) -> str:
-        rows = ["📚 راهنمای NEXORA ULTRA"]
+        rows = ["📚 راهنمای فارسی NEXORA ULTRA", "هر فرمان را می‌توانی جداگانه کپی و ارسال کنی."]
+        fa_names = {
+            "help": "راهنما", "panel": "پنل", "menu": "منو", "tools": "ابزارها",
+            "ping": "پینگ", "status": "وضعیت", "calc": "محاسبه",
+            "cleanws": "فاصله", "dedupe": "تکراریها", "sortlines": "مرتبسازیخط",
+            "freq": "فراوانی", "slug": "اسلاگ", "morse": "مورس", "unmorse": "رمزمورس",
+            "rot13": "چرخش۱۳", "bin": "دودویی", "unbin": "متندودویی", "hex": "شانزده",
+            "unhex": "بازکردنشانزده", "jsonfmt": "قالبجیسون", "jsonmin": "فشردهجیسون",
+            "urls": "لینکها", "emails": "ایمیلها", "mask": "پنهان", "palindrome": "قرینه",
+            "acronym": "سرواژه", "password": "رمز", "uuid": "شناسه", "dice": "تاس",
+            "utc": "زمانجهانی", "base32": "بیس۳۲", "unbase32": "بازکردنبیس۳۲",
+            "b64url": "بیس۶۴وب", "unb64url": "بازکردنبیس۶۴وب", "trimlines": "پاکسازیخط",
+            "revlines": "وارونخط", "jsoncheck": "اعتبارجیسون", "paragraphs": "پاراگراف",
+            "hashtags": "هشتگها", "mentions": "منشنها", "unique": "واژهیکتا",
+            "sentences": "جملهها", "readingtime": "زمانمطالعه", "camel": "کمل",
+            "snake": "اسنیک", "kebab": "کیب", "sortwords": "مرتبسازیواژه",
+            "uniquewords": "واژهیونیک", "shufflelines": "درهمریزیخط", "htmlesc": "گریزhtml",
+            "htmlunesc": "بازکردنhtml", "striphtml": "حذفhtml", "domain": "دامنه",
+            "isurl": "اعتبارلینک", "mdtable": "جدول", "diff": "تفاوت", "lines": "خطوط",
+            "words": "واژهها", "redact": "پوشاندن", "quote": "نقلقول", "unquote": "لغونقلقول",
+            "kvjson": "جیسونکلید", "fingerprint": "اثرمتن", "wrap": "شکستنخط",
+            "noblank": "حذفخطخالی", "revwords": "وارونواژه", "title": "عنوانی",
+            "sentence": "جمله", "chars": "فراوانینویسه", "initials": "حروفاول",
+            "repeattext": "تکرارمتن", "choose": "انتخاب", "randint": "عددتصادفی",
+            "coin": "شیرخط", "8ball": "گوی", "scramble": "درهمریزی",
+            "wordlines": "آمارمتن", "nopunct": "بدوننشانه", "altcase": "حروفمتناوب",
+        }
         for command in sorted(self._commands.values(), key=lambda c: c.name):
-            rows.append(f"{command.usage} — {command.description}")
+            name = fa_names.get(command.name, command.name)
+            usage = command.usage.replace("." + command.name, "." + name, 1)
+            rows.append(f"{usage} — {command.description}")
         return "\n".join(rows)
 
 _ALLOWED_BINOPS = {
