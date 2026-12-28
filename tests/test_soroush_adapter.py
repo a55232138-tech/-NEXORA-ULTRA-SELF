@@ -402,3 +402,21 @@ def test_group_ttt_commands_are_routed_to_group_members(monkeypatch):
         assert any("نوبت: 1" in item for item in replies)
 
     asyncio.run(scenario())
+
+
+def test_self_command_is_edited_then_deleted_after_delay():
+    from nexora.soroush_adapter import _edit_and_expire
+    events = []
+    class Message:
+        async def edit(self, text):
+            events.append(("edit", text))
+        async def delete(self):
+            events.append(("delete", True))
+    async def scenario():
+        message = Message()
+        await _edit_and_expire(message, "نتیجه", delay=0)
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+    asyncio.run(scenario())
+    assert ("edit", "نتیجه") in events
+    assert ("delete", True) in events
