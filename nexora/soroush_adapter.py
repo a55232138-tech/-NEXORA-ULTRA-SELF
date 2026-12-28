@@ -721,18 +721,25 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             else:
                 response = dispatch(raw)
             if response:
-                # Panel buttons use SplusPy's native reply-keyboard API; all other
-                # commands keep the compact edit-in-place behavior.
-                if command in {".panel", ".menu"} and Button is not None:
-                    keyboard = [
-                        [Button.text(".پنل حساب"), Button.text(".پنل رسانه")],
-                        [Button.text(".پنل هوش"), Button.text(".پنل ابزار")],
-                        [Button.text(".پنل بازی"), Button.text(".پنل شخصی")],
-                        [Button.text(".پنل زمان"), Button.text(".راهنما")],
-                        [Button.text(".وضعیت"), Button.text(".بازی")],
-                        [Button.text(".پنل"), Button.text(".پینگ")],
-                    ]
-                    await _edit_and_expire(message, response, buttons=keyboard)
+                # A panel must remain usable even when the installed SPlusPy
+                # version cannot build or send native keyboard buttons.
+                if command in {".panel", ".menu"}:
+                    if Button is not None:
+                        try:
+                            keyboard = [
+                                [Button.text(".پنل حساب"), Button.text(".پنل رسانه")],
+                                [Button.text(".پنل هوش"), Button.text(".پنل ابزار")],
+                                [Button.text(".پنل بازی"), Button.text(".پنل شخصی")],
+                                [Button.text(".پنل زمان"), Button.text(".راهنما")],
+                                [Button.text(".وضعیت"), Button.text(".بازی")],
+                                [Button.text(".پنل"), Button.text(".پینگ")],
+                            ]
+                            await _edit_and_expire(message, response, buttons=keyboard)
+                        except Exception:
+                            logging.exception("Panel keyboard failed; falling back to text-only panel")
+                            await _edit_and_expire(message, response)
+                    else:
+                        await _edit_and_expire(message, response)
                 else:
                     await _edit_and_expire(message, response)
         except Exception:
