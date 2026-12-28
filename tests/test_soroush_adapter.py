@@ -2,7 +2,7 @@ import asyncio
 import sys
 import types
 
-from nexora.soroush_adapter import run_soroush
+from nexora.soroush_adapter import run_soroush, _normalize_command
 
 
 def test_adapter_registers_owner_only_handler_and_dispatches(monkeypatch):
@@ -406,3 +406,13 @@ def test_owner_group_duel_command_is_edited_in_place(monkeypatch):
     asyncio.run(captured["handlers"][me_filter](None, Message()))
     assert events and events[0][0] == "edit"
     assert "سنگ‌کاغذقیچی" in events[0][1]
+
+
+
+def test_persian_command_aliases_normalize_to_real_commands():
+    assert _normalize_command("پنل") == ".panel"
+    assert _normalize_command("راهنما") == ".help"
+    assert _normalize_command("بازیگروهی") == ".party"
+    assert _normalize_command("دوز") == ".tttgroup"
+    assert _normalize_command("رقابت") == ".duel"
+    assert _normalize_command("translate") == ".translate"
