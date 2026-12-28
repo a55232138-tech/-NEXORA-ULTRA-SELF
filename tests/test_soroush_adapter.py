@@ -257,7 +257,12 @@ def test_panel_uses_native_reply_keyboard_when_available(monkeypatch):
     asyncio.run(captured["handlers"][me_filter](None, Message()))
     assert events
     assert len(events[0][1]["buttons"]) == 6
-    assert events[0][1]["buttons"][0][0] == ("button", ".راهنما")
+    assert events[0][1]["buttons"][0] == [
+        ("button", ".پنل حساب"), ("button", ".پنل رسانه")
+    ]
+    assert events[0][1]["buttons"][-1] == [
+        ("button", ".پنل"), ("button", ".پینگ")
+    ]
 
 
 def test_ai_command_is_owner_message_only_and_uses_provider(monkeypatch):
