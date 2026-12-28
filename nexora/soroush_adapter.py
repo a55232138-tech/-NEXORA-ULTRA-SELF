@@ -160,7 +160,9 @@ def _panel(registry) -> str:
         "│ .party help  بازی گروهی داوطلبانه\n"
         "│ .tttgroup start  ساخت دوز دو نفره گروه\n"
         "│ .tttgroup join  ورود بازیکن دوم\n"
-        "│ .tttgroup move 1..9  حرکت در دوز\n"        "│ .giveaway start جایزه  ساخت قرعه‌کشی گروه\n"
+        "│ .tttgroup move 1..9  حرکت در دوز\n"        "│ .duel start rps|guess  بازی دونفره\n"
+        "│ .duel join / play  حرکت دو بازیکن\n"
+        "│ .giveaway start جایزه  ساخت قرعه‌کشی گروه\n"
         "│ .giveaway join  ثبت‌نام داوطلبانه\n"
         "│ .giveaway draw  قرعه‌کشی و اعلام برنده (مالک)\n"
         "│ .giveaway status  وضعیت و تعهد تصادفی\n"
@@ -268,6 +270,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             response = polls.handle(message.chat_id, int(sender), args or "help")
         elif command.lower() == f"{prefix}tttgroup".lower():
             response = group_ttt.handle(message.chat_id, int(sender), args or "help")
+        elif command.lower() == f"{prefix}duel".lower():
+            response = duels.handle(message.chat_id, int(sender), args or "help")
         else:
             action, _, value = (args or "help").partition(" ")
             action = action.lower()
@@ -283,7 +287,9 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             else:
                 response = "🎁 برای شرکت: .giveaway join | وضعیت: .giveaway status"
         try:
-            await message.reply(response)
+            sent = await message.reply(response)
+            if sent is not None and hasattr(sent, "delete"):
+                asyncio.create_task(_delete_after(sent, 60))
         except Exception:
             logging.exception("Could not send group game response")
 
