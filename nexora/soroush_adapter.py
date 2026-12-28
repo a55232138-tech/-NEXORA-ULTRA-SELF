@@ -45,6 +45,10 @@ PERSIAN_COMMAND_ALIASES = {
     "مشخصات": "me", "گفتگوها": "dialogs", "پروفایل": "profile",
     "بایگانی": "archive", "بازگردانی": "unarchive", "پیوستن": "join",
     "ترک": "leave", "نامکاربری": "username", "کانال": "createchannel",
+    "اطلاعاتگفتگو": "chatinfo", "اطلاعاتکاربر": "userinfo",
+    "ارسالرسانه": "sendmedia", "ارسالفایل": "senddoc", "ارسالویس": "sendvoice",
+    "یادآورها": "reminders", "متنآماده": "snippet", "ذخیرهپیوند": "bookmark",
+    "وضعیتغیبت": "afkstatus",
     "گروه": "creategroup", "مسدود": "block", "رفعمسدود": "unblock",
     "واکنش": "react", "خواندن": "markread", "خواندنهمه": "readall",
     "سنجاق": "pin", "حذف": "delete", "کپی": "copy", "فوروارد": "forward",
@@ -122,7 +126,7 @@ async def _account_command(client, message, raw: str):
 def _panel(registry) -> str:
     return (
         "╭━━━━ ⚡ NEXORA ULTRA ━━━━╮\n"
-        "│ پنل مدیریت سلف سروش‌پلاس\n"
+        "│ پنل سلف شخصی سروش‌پلاس | فرمان‌های فارسی و انگلیسی\n"
         "├─ 🧭 عمومی\n"
         "│ .help  راهنمای کامل فرمان‌ها\n"
         "│ .status  وضعیت هسته\n"
@@ -687,12 +691,12 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 # commands keep the compact edit-in-place behavior.
                 if command in {".panel", ".menu"} and Button is not None:
                     keyboard = [
-                        [Button.text(".help"), Button.text(".status")],
-                        [Button.text(".me"), Button.text(".dialogs")],
-                        [Button.text(".tools"), Button.text(".ai سلام")],
-                        [Button.text(".reminders"), Button.text(".afkstatus")],
-                        [Button.text(".party help"), Button.text(".tttgroup status")],
-                        [Button.text(".clock status"), Button.text(".games")],
+                        [Button.text(".راهنما"), Button.text(".وضعیت")],
+                        [Button.text(".مشخصات"), Button.text(".گفتگوها")],
+                        [Button.text(".ابزارها"), Button.text(".هوش سلام")],
+                        [Button.text(".یادآورها"), Button.text(".وضعیتغیبت")],
+                        [Button.text(".بازیگروهی help"), Button.text(".دوز status")],
+                        [Button.text(".ساعت status"), Button.text(".بازی")],
                     ]
                     await _edit_and_expire(message, response, buttons=keyboard)
                 else:
