@@ -433,3 +433,34 @@ def test_self_command_is_edited_then_deleted_after_delay():
     asyncio.run(scenario())
     assert ("edit", "نتیجه") in events
     assert ("delete", True) in events
+
+
+def test_owner_group_duel_command_is_edited_in_place(monkeypatch):
+    captured = {}
+    class FakeClient:
+        def __init__(self, _session): self.handlers = captured.setdefault("handlers", {})
+        def on_message(self, filter_value):
+            def decorator(fn):
+                self.handlers[filter_value] = fn
+                return fn
+            return decorator
+        def start(self): pass
+        def run_until_disconnected(self): pass
+    me_filter, group_filter = object(), object()
+    fake_module = types.ModuleType("spluspy")
+    fake_module.SoroushClient = FakeClient
+    fake_module.filters = types.SimpleNamespace(me=me_filter, group=group_filter, private=object(), new_chat_members=object(), left_chat_member=object())
+    monkeypatch.setitem(sys.modules, "spluspy", fake_module)
+    run_soroush("test-session", ".", lambda _raw: None)
+    events = []
+    class Message:
+        out = True
+        is_group = True
+        chat_id = 123
+        sender_id = 10
+        raw_text = ".duel start rps"
+        async def edit(self, text): events.append(("edit", text))
+        async def delete(self): events.append(("delete", True))
+    asyncio.run(captured["handlers"][me_filter](None, Message()))
+    assert events and events[0][0] == "edit"
+    assert "سنگ‌کاغذقیچی" in events[0][1]
