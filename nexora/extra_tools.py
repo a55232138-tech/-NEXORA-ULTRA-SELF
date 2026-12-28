@@ -485,3 +485,32 @@ def count_paragraphs(text: str) -> int:
     if not text.strip():
         return 0
     return len([part for part in re.split(r"\n[ \t]*\n+", text.strip()) if part.strip()])
+
+
+
+def extract_hashtags(text: str) -> str:
+    values = re.findall(r"(?<!\\w)#[\\w\\u0600-\\u06FF]+", text, flags=re.UNICODE)
+    return "\\n".join(dict.fromkeys(values)) or "هشتگی پیدا نشد."
+
+
+def extract_mentions(text: str) -> str:
+    values = re.findall(r"(?<![\\w@])@[A-Za-z0-9_]{2,32}", text)
+    return "\\n".join(dict.fromkeys(values)) or "منشن معتبری پیدا نشد."
+
+
+def count_unique_words(text: str) -> int:
+    return len({word.casefold() for word in re.findall(r"[^\\W_]+", text, flags=re.UNICODE)})
+
+
+def count_sentences(text: str) -> int:
+    chunks = [part for part in re.split(r"[.!?؟。]+", text) if part.strip()]
+    return len(chunks)
+
+
+def estimated_reading_time(text: str, words_per_minute: int = 200) -> str:
+    if not 60 <= words_per_minute <= 1000:
+        raise ValueError("سرعت مطالعه باید بین ۶۰ تا ۱۰۰۰ واژه در دقیقه باشد.")
+    words = count_words(text)
+    seconds = round(words * 60 / words_per_minute)
+    minutes, remainder = divmod(seconds, 60)
+    return f"{words} واژه — حدود {minutes} دقیقه و {remainder} ثانیه"
