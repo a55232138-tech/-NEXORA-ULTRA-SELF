@@ -16,7 +16,7 @@ def test_two_player_guess_is_private_per_chat_and_validates_turns():
     game.handle(7, 10, "start guess")
     game.handle(7, 20, "join")
     target = game.games[7]["target"]
-    assert "عدد باید" in game.handle(7, 10, "play 99") if target < 50 else True
+    assert "عدد باید" in game.handle(7, 10, "play 0")
     first = max(1, min(50, target - 1))
     second = target
     assert "حرکتت ثبت شد" in game.handle(7, 10, f"play {first}")
