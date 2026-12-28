@@ -78,3 +78,84 @@ class GroupTicTacToe:
         return ("\n".join((" | ".join(cells[i:i + 3]) for i in (0, 3, 6))) +
                 f"\nبازیکنان: {game['players'][0]}" +
                 (f" و {game['players'][1]}" if len(game["players"]) > 1 else " و منتظر بازیکن دوم"))
+
+
+class TwoPlayerDuel:
+    """Two-player chat games: simultaneous rock-paper-scissors or closest guess."""
+    def __init__(self):
+        self.games: dict[int, dict] = {}
+
+    def handle(self, chat_id: int, user_id: int, action: str) -> str:
+        parts = action.strip().split(maxsplit=1)
+        verb = parts[0].lower() if parts else "help"
+        value = parts[1].strip().lower() if len(parts) > 1 else ""
+        game = self.games.get(int(chat_id))
+        if verb == "help":
+            return ("🎮 بازی دونفره: .duel start rps یا .duel start guess\n"
+                    ".duel join — ورود نفر دوم\n.duel play rock|paper|scissors یا .duel play عدد\n"
+                    ".duel status — وضعیت | .duel stop — توقف سازنده")
+        if verb == "start":
+            if value not in {"rps", "guess"}:
+                return "نوع بازی: rps یا guess"
+            if game and not game["finished"]:
+                return "در این گفتگو یک بازی دونفره فعال است."
+            game = {"owner": int(user_id), "players": [int(user_id)], "kind": value,
+                    "moves": {}, "target": random.randint(1, 50), "finished": False}
+            self.games[int(chat_id)] = game
+            return ("✊ بازی سنگ‌کاغذقیچی ساخته شد؛ نفر دوم .duel join بزند." if value == "rps"
+                    else "🎯 مسابقه حدس عدد ساخته شد؛ عددی بین ۱ تا ۵۰ انتخاب شده، نفر دوم .duel join بزند.")
+        if not game:
+            return "بازی فعالی نیست؛ .duel start rps را بزن."
+        if verb == "join":
+            if int(user_id) in game["players"]:
+                return "تو قبلاً عضو این بازی هستی."
+            if len(game["players"]) >= 2:
+                return "ظرفیت بازی تکمیل است."
+            game["players"].append(int(user_id))
+            return "✅ بازیکن دوم وارد شد؛ هر دو با .duel play حرکتتان را ثبت کنید."
+        if verb == "status":
+            return f"🎮 نوع: {game['kind']} | بازیکنان: {', '.join(map(str, game['players']))} | حرکت ثبت‌شده: {len(game['moves'])}/2"
+        if verb == "stop":
+            if int(user_id) != game["owner"]:
+                return "فقط سازنده بازی می‌تواند آن را متوقف کند."
+            game["finished"] = True
+            return "🛑 بازی دونفره متوقف شد."
+        if verb == "play":
+            if game["finished"]:
+                return "این بازی تمام شده است."
+            if int(user_id) not in game["players"] or len(game["players"]) != 2:
+                return "فقط دو بازیکن ثبت‌شده می‌توانند بازی کنند؛ ابتدا نفر دوم join کند."
+            if int(user_id) in game["moves"]:
+                return "حرکتت ثبت شده؛ منتظر بازیکن دیگر بمان."
+            if game["kind"] == "rps":
+                aliases = {"سنگ": "rock", "کاغذ": "paper", "قیچی": "scissors"}
+                move = aliases.get(value, value)
+                if move not in {"rock", "paper", "scissors"}:
+                    return "روش: .duel play rock یا paper یا scissors"
+            else:
+                try:
+                    move = int(value)
+                except ValueError:
+                    return "روش: .duel play عدد بین ۱ تا ۵۰"
+                if not 1 <= move <= 50:
+                    return "عدد باید بین ۱ تا ۵۰ باشد."
+            game["moves"][int(user_id)] = move
+            if len(game["moves"]) < 2:
+                return "✅ حرکتت ثبت شد؛ نتیجه پس از حرکت بازیکن دیگر اعلام می‌شود."
+            first, second = game["players"]
+            a, b = game["moves"][first], game["moves"][second]
+            if game["kind"] == "rps":
+                if a == b:
+                    result = "🤝 مساوی!"
+                elif (a, b) in {( "rock", "scissors"), ("paper", "rock"), ("scissors", "paper")}:
+                    result = f"🏆 برنده: {first}"
+                else:
+                    result = f"🏆 برنده: {second}"
+                details = f"{first}: {a} | {second}: {b}"
+            else:
+                da, db = abs(a - game["target"]), abs(b - game["target"])
+                result = "🤝 مساوی!" if da == db else f"🏆 برنده: {first if da < db else second}"
+                details = f"عدد هدف: {game['target']} | {first}: {a} (اختلاف {da}) | {second}: {b} (اختلاف {db})"
+            game["finished"] = True
+            return f"{details}\\n{result}"
+        return "فرمان نامعتبر؛ .duel help"
