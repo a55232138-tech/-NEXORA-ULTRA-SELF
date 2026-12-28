@@ -232,14 +232,34 @@ def _panel(section: str = "") -> str:
     return "╭─ ⚡ NEXORA ULTRA\n" + pages[key] + "\n╰─ .پنل بازگشت به خانه"
 
 def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | None], timezone_name: str = "Asia/Tehran", productivity_store=None) -> None:
+    # SPlusPy 2.2.11 exports the client as `Client`, not
+    # `SoroushClient`. Keep the latter as a compatibility fallback for
+    # older releases and lightweight test doubles.
     try:
-        from spluspy import SoroushClient, filters, Button
+        import spluspy
     except ImportError as exc:
-        try:
-            from spluspy import SoroushClient, filters
-            Button = None
-        except ImportError:
-            raise RuntimeError("SPlusPy نصب نیست؛ ابتدا pip install -r requirements.txt را اجرا کن.") from exc
+        raise RuntimeError(
+            "کتابخانه SPlusPy قابل بارگذاری نیست؛ جزئیات خطا: "
+            + f"{type(exc).__name__}: {exc}"
+        ) from exc
+
+    SoroushClient = getattr(spluspy, "Client", None)
+    if SoroushClient is None:
+        SoroushClient = getattr(spluspy, "SoroushClient", None)
+    filters = getattr(spluspy, "filters", None)
+    Button = getattr(spluspy, "Button", None)
+
+    if SoroushClient is None or filters is None:
+        missing = []
+        if SoroushClient is None:
+            missing.append("Client")
+        if filters is None:
+            missing.append("filters")
+        raise RuntimeError(
+            "نسخه SPlusPy بارگذاری شد، اما اجزای ضروری پیدا نشدند: "
+            + ", ".join(missing)
+            + f" | مسیر: {getattr(spluspy, '__file__', 'نامشخص')}"
+        )
 
     client = SoroushClient(session_name)
     repeat = RepeatManager(lambda chat_id, text: client.send_message(chat_id, text))
