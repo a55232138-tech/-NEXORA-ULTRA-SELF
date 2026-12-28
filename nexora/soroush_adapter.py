@@ -710,6 +710,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         [Button.text(".پنل بازی"), Button.text(".پنل شخصی")],
                         [Button.text(".پنل زمان"), Button.text(".راهنما")],
                         [Button.text(".وضعیت"), Button.text(".بازی")],
+                        [Button.text(".پنل"), Button.text(".پینگ")],
                     ]
                     await _edit_and_expire(message, response, buttons=keyboard)
                 else:
