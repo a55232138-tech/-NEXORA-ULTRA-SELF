@@ -15,7 +15,6 @@ from nexora.autoreply import AutoReplyManager
 from nexora.welcome import GroupWelcomeManager
 from nexora.profile_clock import ProfileClockManager
 from nexora.reminder_service import ReminderNotifier
-from nexora.giveaway import GiveawayManager
 from nexora.group_games import GroupTicTacToe, TwoPlayerDuel
 
 MEDIA_DIR = Path('runtime_media')
@@ -201,7 +200,6 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     profile_clock = ProfileClockManager()
     reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
                          if productivity_store is not None else None)
-    giveaway = GiveawayManager(getattr(productivity_store, "db_path", "nexora_data.sqlite3"))
     group_ttt = GroupTicTacToe()
     duels = TwoPlayerDuel()
 
@@ -251,7 +249,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
-        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}giveaway".lower(), f"{prefix}tttgroup".lower(), f"{prefix}duel".lower()}:
+        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}tttgroup".lower(), f"{prefix}duel".lower()}:
             return
         sender = (getattr(message, "sender_id", None)
                   or getattr(getattr(message, "from_user", None), "id", None)
@@ -266,20 +264,6 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             response = group_ttt.handle(message.chat_id, int(sender), args or "help")
         elif command.lower() == f"{prefix}duel".lower():
             response = duels.handle(message.chat_id, int(sender), args or "help")
-        else:
-            action, _, value = (args or "help").partition(" ")
-            action = action.lower()
-            if action in {"start", "draw", "cancel"}:
-                return
-            if action == "join":
-                joined = giveaway.join(message.chat_id, int(sender))
-                response = "✅ وارد قرعه‌کشی شدی." if joined else "قرعه‌کشی فعالی نیست یا قبلاً ثبت‌نام کرده‌ای."
-            elif action == "status":
-                state = giveaway.status(message.chat_id)
-                response = (f"🎁 {state['prize']} | شرکت‌کننده‌ها: {state['entrants']}\nتعهد بذر: {state['commitment']}"
-                            if state and state["status"] == "active" else "قرعه‌کشی فعالی وجود ندارد.")
-            else:
-                response = "🎁 برای شرکت: .giveaway join | وضعیت: .giveaway status"
         try:
             sent = await message.reply(response)
             if sent is not None and hasattr(sent, "delete"):
@@ -350,43 +334,6 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         response = await asyncio.to_thread(generate_response, prompt, instructions)
                     except (AIConfigurationError, AIRequestError, ValueError) as exc:
                         response = f"❌ {exc}"
-            elif command == ".giveaway":
-                if not getattr(message, "is_group", False):
-                    response = "❌ قرعه‌کشی فقط داخل گروه اجرا می‌شود."
-                else:
-                    action, _, value = args.partition(" ")
-                    action = action.lower()
-                    owner_id = getattr(message, "sender_id", None)
-                    if owner_id is None:
-                        me = await client.get_me()
-                        owner_id = getattr(me, "id", None)
-                    if owner_id is None:
-                        response = "❌ شناسه مالک از سروش دریافت نشد."
-                    elif action == "start":
-                        try:
-                            commitment = giveaway.create(message.chat_id, int(owner_id), value)
-                            response = ("🎁 قرعه‌کشی ساخته شد.\nجایزه: " + value.strip() +
-                                        "\nبرای شرکت: .giveaway join\nتعهد بذر تصادفی (SHA-256): " + commitment)
-                        except ValueError as exc:
-                            response = f"❌ {exc}"
-                    elif action == "draw":
-                        try:
-                            result = giveaway.draw(message.chat_id, int(owner_id))
-                            response = (f"🏆 برنده: {result['winner_id']}\nجایزه: {result['prize']}\n"
-                                        f"تعداد شرکت‌کننده: {len(result['entrants'])}\n"
-                                        f"تعهد: {result['commitment']}\nبذر افشاشده برای راستی‌آزمایی: {result['seed']}")
-                        except (ValueError, PermissionError, RuntimeError) as exc:
-                            response = f"❌ {exc}"
-                    elif action == "cancel":
-                        response = "🛑 قرعه‌کشی لغو شد." if giveaway.cancel(message.chat_id, int(owner_id)) else "قرعه‌کشی فعالی برای لغو نیست یا مالک آن نیستی."
-                    elif action == "status":
-                        state = giveaway.status(message.chat_id)
-                        response = (f"🎁 {state['prize']} | وضعیت: {state['status']} | شرکت‌کننده‌ها: {state['entrants']}\nتعهد: {state['commitment']}"
-                                    if state else "قرعه‌کشی‌ای ثبت نشده است.")
-                    elif action == "join":
-                        response = "✅ ثبت‌نام شدی." if giveaway.join(message.chat_id, int(owner_id)) else "ثبت‌نام انجام نشد."
-                    else:
-                        response = "روش: .giveaway start جایزه | .giveaway draw | .giveaway cancel | .giveaway status"
             elif command == ".repeat":
                 if not getattr(message, "is_group", False):
                     response = "❌ زمان‌بندی تکرار فقط داخل گروه فعال می‌شود."
@@ -431,7 +378,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         await reply.download(file=str(target))
                         from nexora.audio_tools import speech_to_text
                         transcript = await asyncio.to_thread(speech_to_text, target, MODEL_DIR)
-                        response = "🗣 متن تشخیص‌داده‌شده:\\n" + (transcript[:3500] or "گفتاری شناسایی نشد.")
+                        response = "🗣 متن تشخیص‌داده‌شده:\n" + (transcript[:3500] or "گفتاری شناسایی نشد.")
                     except (RuntimeError, ValueError, OSError) as exc:
                         response = f"❌ تبدیل گفتار انجام نشد؛ فایل باید WAV مونو PCM16 باشد: {exc}"
                     finally:
@@ -451,7 +398,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         await reply.download(file=str(target))
                         from nexora.media_tools import image_to_text
                         extracted = await asyncio.to_thread(image_to_text, target, language)
-                        response = "📝 متن استخراج‌شده:\\n" + (extracted[:3500] or "متنی شناسایی نشد.")
+                        response = "📝 متن استخراج‌شده:\n" + (extracted[:3500] or "متنی شناسایی نشد.")
                     except (RuntimeError, ValueError, OSError) as exc:
                         response = f"❌ OCR انجام نشد: {exc}"
                     finally:
@@ -506,7 +453,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         profile_clock.start(client, field.strip(), clock_prefix.strip() if sep else "", timezone_name)
                         response = f"✅ ساعت پروفایل روی {field.strip()} فعال شد."
                     except ValueError as exc:
-                        response = f"❌ {exc}\\nروش: .clock name|پیشوند یا .clock bio|پیشوند"
+                        response = f"❌ {exc}\nروش: .clock name|پیشوند یا .clock bio|پیشوند"
             elif command == ".goodbye":
                 if not getattr(message, "is_group", False):
                     response = "❌ تنظیم خداحافظی فقط داخل گروه انجام می‌شود."
@@ -595,7 +542,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                 chat = await client.get_chat(message.chat_id)
                 title = getattr(chat, "title", None) or getattr(chat, "name", None) or "گفتگو"
                 count = getattr(chat, "participants_count", None)
-                response = f"💬 {title}\\nشناسه: {message.chat_id}" + (f"\\nاعضا: {count}" if count is not None else "")
+                response = f"💬 {title}\nشناسه: {message.chat_id}" + (f"\nاعضا: {count}" if count is not None else "")
             elif command == ".userinfo":
                 if not args.isdigit():
                     response = "روش: .userinfo شناسه-کاربر"
@@ -606,7 +553,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                     else:
                         full_name = " ".join(filter(None, [getattr(user, "first_name", ""), getattr(user, "last_name", "")]))
                         username = getattr(user, "username", None)
-                        response = f"👤 {full_name or 'بدون نام'}\\nشناسه: {getattr(user, 'id', args)}" + (f"\\nنام کاربری: @{username}" if username else "")
+                        response = f"👤 {full_name or 'بدون نام'}\nشناسه: {getattr(user, 'id', args)}" + (f"\nنام کاربری: @{username}" if username else "")
             elif command in {".promote", ".demote"}:
                 if not getattr(message, "is_group", False):
                     response = "❌ مدیریت مدیران فقط داخل گروه انجام می‌شود."
@@ -668,12 +615,12 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                     response = "🛑 پیام زمان‌بندی‌شده لغو شد." if scheduler.cancel(message.chat_id) else "پیام زمان‌بندی‌شده‌ای وجود ندارد."
                 elif args == "status":
                     job = scheduler.status(message.chat_id)
-                    response = (f"🗓 زمان ارسال: {job.run_at.isoformat(timespec='minutes')}\\nمتن: {job.text}"
+                    response = (f"🗓 زمان ارسال: {job.run_at.isoformat(timespec='minutes')}\nمتن: {job.text}"
                                 if job else "پیام زمان‌بندی‌شده‌ای وجود ندارد.")
                 else:
                     when, sep, body = args.partition("|")
                     if not sep:
-                        response = "روش: .schedule 2027-01-01T10:30|متن پیام\\nلغو: .schedule stop"
+                        response = "روش: .schedule 2027-01-01T10:30|متن پیام\nلغو: .schedule stop"
                     else:
                         try:
                             job = scheduler.schedule(message.chat_id, datetime.fromisoformat(when.strip()), body)
@@ -708,7 +655,7 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
                         [Button.text(".tools"), Button.text(".ai سلام")],
                         [Button.text(".reminders"), Button.text(".afkstatus")],
                         [Button.text(".party help"), Button.text(".tttgroup status")],
-                        [Button.text(".giveaway status"), Button.text(".clock status")],
+                        [Button.text(".clock status"), Button.text(".games")],
                     ]
                     await _edit_and_expire(message, response, buttons=keyboard)
                 else:
