@@ -2,7 +2,7 @@ import asyncio
 import sys
 import types
 
-from nexora.soroush_adapter import run_soroush, _normalize_command
+from nexora.soroush_adapter import run_soroush, _normalize_command, _panel
 from nexora.core import build_registry
 
 
@@ -445,3 +445,18 @@ def test_persian_aliases_dispatch_to_implemented_core_tools():
         command = _normalize_command(alias) + (" " + args if args else "")
         result = registry.dispatch(command, {"registry": registry})
         assert expected in result, (alias, result)
+
+
+
+def test_panel_has_compact_sections_and_short_navigation():
+    home = _panel()
+    assert "NEXORA ULTRA" in home
+    for section in ("حساب", "رسانه", "هوش", "ابزار", "بازی", "شخصی", "زمان"):
+        assert f".پنل {section}" in home
+        page = _panel(section)
+        assert "NEXORA ULTRA" in page
+        assert ".پنل بازگشت به خانه" in page
+
+
+def test_panel_unknown_section_returns_helpful_fallback():
+    assert "بخش پیدا نشد" in _panel("ناموجود")
