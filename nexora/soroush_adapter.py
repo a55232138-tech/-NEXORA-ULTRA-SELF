@@ -20,6 +20,29 @@ from nexora.group_games import GroupTicTacToe, TwoPlayerDuel
 MEDIA_DIR = Path('runtime_media')
 MODEL_DIR = Path('models/vosk-fa')
 
+# Persian command names are first-class aliases; English names remain compatible.
+PERSIAN_COMMAND_ALIASES = {
+    "راهنما": "help", "پنل": "panel", "منو": "menu", "وضعیت": "status",
+    "پینگ": "ping", "ابزار": "tools", "ابزارها": "tools", "بازی": "games",
+    "مشخصات": "me", "گفتگوها": "dialogs", "پروفایل": "profile",
+    "بایگانی": "archive", "بازگردانی": "unarchive", "پیوستن": "join",
+    "ترک": "leave", "نامکاربری": "username", "کانال": "createchannel",
+    "گروه": "creategroup", "مسدود": "block", "رفعمسدود": "unblock",
+    "واکنش": "react", "خواندن": "markread", "خواندنهمه": "readall",
+    "سنجاق": "pin", "حذف": "delete", "کپی": "copy", "فوروارد": "forward",
+    "خلاصه": "summarize", "ترجمه": "translate", "بازنویسی": "rewrite",
+    "هوش": "ai", "ویس": "tts", "گفتاربهمتن": "stt", "متن": "ocr",
+    "کیوآر": "qr", "ساعت": "clock", "دردسترسنیستم": "afk",
+    "بازگشتم": "back", "یادداشت": "note", "کار": "task",
+    "یادآور": "remind", "نشانک": "bookmark", "عادت": "habit",
+    "نظرسنجی": "poll", "بازیگروهی": "party", "دوز": "tttgroup",
+    "رقابت": "duel", "تکرار": "repeat", "زمانبندی": "schedule",
+}
+
+def _normalize_command(token: str) -> str:
+    name = token.lstrip(".").lower()
+    return "." + PERSIAN_COMMAND_ALIASES.get(name, name)
+
 
 async def _delete_after(message, delay: int = 60) -> None:
     """Delete a command/result message after its short-lived display window."""
@@ -249,20 +272,21 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
             reminder_notifier.start()
         raw = getattr(message, "raw_text", None) or getattr(message, "text", "") or ""
         command, _, args = raw.partition(" ")
-        if command.lower() not in {f"{prefix}party".lower(), f"{prefix}poll".lower(), f"{prefix}tttgroup".lower(), f"{prefix}duel".lower()}:
+        normalized = _normalize_command(command)
+        if normalized not in {".party", ".poll", ".tttgroup", ".duel"}:
             return
         sender = (getattr(message, "sender_id", None)
                   or getattr(getattr(message, "from_user", None), "id", None)
                   or getattr(message, "user_id", None))
         if sender is None:
             response = "❌ شناسه شرکت‌کننده از رویداد سروش دریافت نشد؛ فرمان اجرا نشد."
-        elif command.lower() == f"{prefix}party".lower():
+        elif normalized == ".party":
             response = party_games.handle(message.chat_id, int(sender), args or "help")
-        elif command.lower() == f"{prefix}poll".lower():
+        elif normalized == ".poll":
             response = polls.handle(message.chat_id, int(sender), args or "help")
-        elif command.lower() == f"{prefix}tttgroup".lower():
+        elif normalized == ".tttgroup":
             response = group_ttt.handle(message.chat_id, int(sender), args or "help")
-        elif command.lower() == f"{prefix}duel".lower():
+        elif normalized == ".duel":
             response = duels.handle(message.chat_id, int(sender), args or "help")
         try:
             sent = await message.reply(response)
@@ -280,9 +304,9 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
         if not raw.startswith(prefix):
             return
         command_token = raw.split(" ", 1)[0]
-        command = "." + command_token[len(prefix):].lower()
+        command = _normalize_command(command_token[len(prefix):])
         args = raw[len(command_token):].strip()
-        canonical_raw = "." + raw[len(prefix):]
+        canonical_raw = command + raw[len(command_token):]
 
         try:
             if command in {".party", ".poll", ".tttgroup", ".duel"} and getattr(message, "is_group", False):
