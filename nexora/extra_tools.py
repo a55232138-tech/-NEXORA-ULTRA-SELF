@@ -484,4 +484,4 @@ def validate_json(text: str) -> str:
 def count_paragraphs(text: str) -> int:
     if not text.strip():
         return 0
-    return len([part for part in re.split(r"\\n[ \\t]*\\n+", text.strip()) if part.strip()])
+    return len([part for part in re.split(r"\n[ \t]*\n+", text.strip()) if part.strip()])
