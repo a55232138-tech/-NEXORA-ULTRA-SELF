@@ -495,7 +495,7 @@ def extract_hashtags(text: str) -> str:
 
 def extract_mentions(text: str) -> str:
     values = re.findall(r"(?<![\w@])@[A-Za-z0-9_]{2,32}", text)
-    return "\\n".join(dict.fromkeys(values)) or "منشن معتبری پیدا نشد."
+    return "\n".join(dict.fromkeys(values)) or "منشن معتبری پیدا نشد."
 
 
 def count_unique_words(text: str) -> int:
