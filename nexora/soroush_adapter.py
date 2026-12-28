@@ -211,7 +211,8 @@ def run_soroush(session_name: str, prefix: str, dispatch: Callable[[str], str | 
     reminder_notifier = (ReminderNotifier(productivity_store, lambda chat_id, text: client.send_message(chat_id, text))
                          if productivity_store is not None else None)
     giveaway = GiveawayManager(getattr(productivity_store, "db_path", "nexora_data.sqlite3"))
-    group_ttt = GroupTicTacToe()\n    duels = TwoPlayerDuel()
+    group_ttt = GroupTicTacToe()
+    duels = TwoPlayerDuel()
 
     @client.on_message(filters.private)
     async def on_private_incoming(_client, message):
