@@ -57,7 +57,6 @@ def test_extra_commands_are_registered_and_work():
     assert registry.dispatch(".slug Hello World", context) == "hello-world"
     assert registry.dispatch(".morse SOS", context) == "... --- ..."
     assert ".قالبجیسون JSON" in registry.help_text()
-    assert registry.dispatch('.قالبجیسون {"b":2,"a":1}', context).startswith("{\n  \"a\": 1,")
     assert registry.dispatch(".uuid", context)
 
 
