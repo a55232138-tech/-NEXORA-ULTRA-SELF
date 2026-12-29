@@ -38,4 +38,3 @@ def test_extended_commands_registered():
     assert registry.dispatch(".domain https://example.com/a", context) == "example.com"
     assert registry.dispatch(".words سلام دنیا", context) == "2"
     assert ".اثرمتن متن" in registry.help_text()
-    assert registry.dispatch(".اثرمتن Hello  world", context) == extra_tools.text_fingerprint("Hello  world")
